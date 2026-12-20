@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { steps } from './TestQw'
 import { calculateResult } from '../../features/analuzeTest/CalculateResalts'
 import type { StepOption, KibbeResult, StepLayer } from './types'
+import { ArrowLeftIcon, ArrowRightIcon, Button, CheckIcon, CloseIcon, IconButton } from '../../shared/ui'
 import styles from './TestPage.module.scss'
 
 interface TestPageProps {
@@ -9,18 +10,14 @@ interface TestPageProps {
   onFinish?: (result: KibbeResult) => void
 }
 
-// Маппинг слоёв на красивые названия
-const layerNames: Record<StepLayer, string> = {
-  body: 'body',
-  face: 'face',
-  colour: 'colour',
-  aesthetic: 'aesthetic',
-}
+const LAYERS: { key: StepLayer; roman: string; label: string }[] = [
+  { key: 'body', roman: 'i', label: 'фигура' },
+  { key: 'face', roman: 'ii', label: 'лицо' },
+  { key: 'colour', roman: 'iii', label: 'цвет' },
+  { key: 'aesthetic', roman: 'iv', label: 'эстетика' },
+]
 
-const layerOrder: StepLayer[] = ['body', 'face', 'colour', 'aesthetic']
-
-// Буквы для опций (а, б, в, г, д)
-const optionLetters = ['а', 'б', 'в', 'г', 'д', 'е']
+const LETTERS = ['А', 'Б', 'В', 'Г', 'Д', 'Е']
 
 const TestPage: React.FC<TestPageProps> = ({ onBack, onFinish }) => {
   const [stepIndex, setStepIndex] = useState(0)
@@ -29,117 +26,94 @@ const TestPage: React.FC<TestPageProps> = ({ onBack, onFinish }) => {
   const step = steps[stepIndex]
   const isLast = stepIndex === steps.length - 1
   const selectedAnswer = answers[step.id]
+  const layerIndex = Math.max(0, LAYERS.findIndex((l) => l.key === step.layer))
+  const layer = LAYERS[layerIndex]
 
-  // Номер вопроса (с ведущим нулём: 01, 02 ... 28)
-  const stepNumber = String(stepIndex + 1).padStart(2, '0')
-
-  // Какая часть теста сейчас (i, ii, iii, iv)
-  const partNumber = (() => {
-    const layerIndex = layerOrder.indexOf(step.layer)
-    return ['i', 'ii', 'iii', 'iv'][layerIndex] || 'i'
-  })()
+  // Прогресс внутри каждой из четырёх частей: полоска на часть
+  const layerProgress = LAYERS.map((l) => {
+    const inLayer = steps.filter((s) => s.layer === l.key)
+    const done = inLayer.filter((s) => steps.indexOf(s) < stepIndex || (s.id === step.id && selectedAnswer)).length
+    return inLayer.length ? done / inLayer.length : 0
+  })
 
   const handleSelect = (option: StepOption) => {
-    setAnswers(prev => ({ ...prev, [step.id]: option }))
+    setAnswers((prev) => ({ ...prev, [step.id]: option }))
   }
 
   const handleNext = () => {
+    if (!selectedAnswer) return
     if (isLast) {
       const allAnswers = Object.values(answers)
-      const layersCompleted = Array.from(
-        new Set(
-          steps
-            .filter(s => answers[s.id])
-            .map(s => s.layer)
-        )
-      ) as StepLayer[]
-
+      const layersCompleted = Array.from(new Set(steps.filter((s) => answers[s.id]).map((s) => s.layer))) as StepLayer[]
       const result = calculateResult(allAnswers, layersCompleted)
       onFinish?.(result)
     } else {
-      setStepIndex(i => i + 1)
+      setStepIndex((i) => i + 1)
+      window.scrollTo({ top: 0 })
     }
   }
 
   const handleBack = () => {
-    if (stepIndex > 0) {
-      setStepIndex(i => i - 1)
-    } else {
-      onBack?.()
-    }
+    if (stepIndex > 0) setStepIndex((i) => i - 1)
+    else onBack?.()
   }
 
-  // Прогресс для полоски сверху (0..100)
-  const progressPercent = ((stepIndex + 1) / steps.length) * 100
-
   return (
-    <section className={styles.testPage}>
-
-      {/* Прогресс-полоска сверху */}
-      <div className={styles.progressBar}>
-        <div
-          className={styles.progressFill}
-          style={{ width: `${progressPercent}%` }}
-        />
-      </div>
-
-      {/* Edge-инфо: выпуск / часть / номер */}
-      <div className={styles.edgeInfo}>
-        <span>— style code · vol 01 —</span>
-        <span>part <b>{partNumber}</b> / {layerNames[step.layer]}</span>
-        <span>{stepNumber} / {String(steps.length).padStart(2, '0')}</span>
-      </div>
-
-      <div className={styles.layout}>
-
-        {/* === ЛЕВАЯ КОЛОНКА === */}
-        <div className={styles.left}>
-          <div className={styles.stepNum}>{stepNumber}</div>
-          <p className={styles.eyebrow}>{step.label}</p>
-          <h1 className={styles.title}>{step.title}</h1>
-          {step.subtitle && (
-            <p className={styles.subtitle}>{step.subtitle}</p>
-          )}
+    <section className={styles.screen}>
+      <header className={styles.top}>
+        <div className={styles.topRow}>
+          <IconButton label="Выйти из теста" icon={<CloseIcon />} onClick={onBack} />
+          <span className={styles.counter}>
+            <b>{stepIndex + 1}</b> / {steps.length}
+          </span>
         </div>
-
-        {/* === ПРАВАЯ КОЛОНКА === */}
-        <div className={styles.right}>
-          <div className={styles.options}>
-            {step.options.map((option, index) => {
-              const isSelected = selectedAnswer?.label === option.label
-              return (
-                <button
-                  key={option.label}
-                  className={`${styles.option} ${isSelected ? styles.optionSelected : ''}`}
-                  onClick={() => handleSelect(option)}
-                >
-                  <span className={styles.optionLetter}>
-                    — {optionLetters[index] || index + 1} —
-                  </span>
-                  <span className={styles.optionText}>{option.label}</span>
-                  <span className={styles.optionArrow}>→</span>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className={styles.nav}>
-            <button className={styles.navBack} onClick={handleBack}>
-              ← {stepIndex === 0 ? 'выйти' : 'назад'}
-            </button>
-            <span className={styles.navProgress}>
-              {stepIndex + 1} из {steps.length}
+        <div className={styles.progress} aria-hidden="true">
+          {LAYERS.map((l, i) => (
+            <span key={l.key} className={styles.progressTrack}>
+              <span className={styles.progressFill} style={{ width: `${Math.round(layerProgress[i] * 100)}%` }} />
             </span>
-            <button
-              className={styles.navNext}
-              onClick={handleNext}
-              disabled={!selectedAnswer}
-            >
-              {isLast ? 'завершить →' : 'далее →'}
-            </button>
-          </div>
+          ))}
+        </div>
+      </header>
+
+      <div className={styles.body}>
+        <div className={styles.question}>
+          <p className={styles.part}>
+            {layer.roman} · {layer.label}
+            {step.label ? ` · ${step.label.replace(/^Шаг\s*\d+\s*·\s*/i, '').toLowerCase()}` : ''}
+          </p>
+          <h1 className={styles.title}>{step.title}</h1>
+          {step.subtitle && <p className={styles.subtitle}>{step.subtitle}</p>}
+        </div>
+
+        <div className={styles.options} role="radiogroup" aria-label={step.title}>
+          {step.options.map((option, index) => {
+            const isSelected = selectedAnswer?.label === option.label
+            return (
+              <button
+                key={option.label}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                className={isSelected ? `${styles.option} ${styles.optionOn}` : styles.option}
+                onClick={() => handleSelect(option)}
+              >
+                <span className={styles.letter}>{isSelected ? <CheckIcon size={14} /> : LETTERS[index] ?? index + 1}</span>
+                <span className={styles.optionText}>{option.label}</span>
+              </button>
+            )
+          })}
         </div>
       </div>
+
+      <footer className={styles.nav}>
+        <Button variant="glass" onClick={handleBack} className={styles.navBack}>
+          <ArrowLeftIcon size={16} /> {stepIndex === 0 ? 'Выйти' : 'Назад'}
+        </Button>
+        <Button onClick={handleNext} disabled={!selectedAnswer} iconRight={<ArrowRightIcon />} className={styles.navNext}>
+          {isLast ? 'Узнать результат' : 'Далее'}
+        </Button>
+      </footer>
     </section>
   )
 }

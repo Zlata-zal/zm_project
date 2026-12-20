@@ -1,404 +1,189 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import styles from './Profile.module.scss'
 import type { AuthUser } from '../../widgets/auth/AuthModal'
-
-
+import type { Look, WardrobeItem } from '../wardrobe/types'
+import { getItems, getLooks } from '../wardrobe/wardrobeStorage'
+import { isDemoUser } from '../../services/demo'
+import { ArrowRightIcon, Button, CheckIcon, ChevronRightIcon, SparkleIcon, StoreIcon } from '../../shared/ui'
 
 export interface ProfileProps {
   user: AuthUser
   onLogout: () => void
   onOpenWardrobe: () => void
+  onOpenResult: () => void
   onRefine: () => void
+  onAskAssistant: () => void
+  onOpenStore: () => void
 }
 
-const navItems = [
-  { id: 'home',       label: 'главная',     group: 'кабинет', requiresTest: false },
-  { id: 'kibbe',      label: 'мой типаж',   group: 'кабинет', requiresTest: true  },
-  { id: 'wardrobe',   label: 'гардероб',    group: 'кабинет', requiresTest: true  },
-  { id: 'favorites',  label: 'избранное',   group: 'кабинет', requiresTest: false },
-  { id: 'article',    label: 'статьи',      group: 'кабинет', requiresTest: false },
-  { id: 'messages',   label: 'сообщения',   group: 'аккаунт', requiresTest: false },
-  { id: 'settings',   label: 'настройки',   group: 'аккаунт', requiresTest: false },
-] as const
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi']
 
-const journeySteps = [
-  { id: 'register',    label: 'i · регистрация' },
-  { id: 'test',        label: 'ii · тест' },
-  { id: 'type',        label: 'iii · типаж' },
-  { id: 'wardrobe',    label: 'iv · гардероб' },
-  { id: 'collections', label: 'v · коллекции' },
-  { id: 'mastery',     label: 'vi · мастерство' },
-]
+const Profile: React.FC<ProfileProps> = ({ user, onLogout, onOpenWardrobe, onOpenResult, onRefine, onAskAssistant, onOpenStore }) => {
+  const [items, setItems] = useState<WardrobeItem[]>([])
+  const [looks, setLooks] = useState<Look[]>([])
 
-const Profile: React.FC<ProfileProps> = ({
-  user,
-  onLogout,
-  onOpenWardrobe,
-  onRefine,
-}) => {
-  const [activeNav, setActiveNav] = useState<string>('home')
+  useEffect(() => {
+    Promise.all([getItems(), getLooks()]).then(([i, l]) => {
+      setItems(i)
+      setLooks(l)
+    })
+  }, [])
 
- 
-  const userName = user?.name || user?.email?.split('@')[0] || 'Гость'
-  const watermarkLetter = userName.trim().charAt(0).toUpperCase() || '?'
+  const result = user.kibbeResult
+  const name = user.name?.trim() || user.email.split('@')[0]
+  const initial = name.charAt(0).toUpperCase()
+  const layersDone = result?.layersCompleted?.length ?? 0
 
- 
-  const result = user?.kibbeResult
-
-  const hasResult = !!result
-
-  // Тело
-  const kibbeTypeName = result?.bodyTypeName || 'Soft Dramatic'
-  const kibbeChapter = result?.bodyChapter || 'vi'
-  const kibbeDescription = result?.bodyDescription || 'Описание появится после прохождения теста'
-  const kibbeTraits = result?.bodyTraits || ['длинные линии', 'мягкие черты']
-
-  // Статистика — пока заглушки
-  const stats = {
-    wardrobeCount: 0,
-    collectionsCount: 0,
-    articlesRead: 0,
-    progress: hasResult ? 78 : 5,
-    trends: {
-      wardrobe: 0,
-      collections: 0,
-      articles: 0,
-      progress: 12,
-    },
-  }
-
-  // === Прогресс по шагам ===
-  const completedSteps = (() => {
-    let count = 1
-    if (hasResult) count = 3
-    if (stats.wardrobeCount > 0) count = 4
-    if (stats.collectionsCount > 0) count = 5
-    if (stats.progress >= 90) count = 6
-    return count
-  })()
-
-  const navGroups = (['кабинет', 'аккаунт'] as const).map(group => ({
-    group,
-    items: navItems.filter(item => item.group === group),
-  }))
-
-  const handleNavClick = (id: string, disabled: boolean) => {
-    if (disabled) return
-    if (id === 'wardrobe') {
-      onOpenWardrobe()
-      return
-    }
-    setActiveNav(id)
-  }
-
-  const meta = [
-    { num: 'i',   value: stats.wardrobeCount,    label: '— гардероб —',   trend: stats.trends.wardrobe },
-    { num: 'ii',  value: stats.collectionsCount, label: '— коллекций —',  trend: stats.trends.collections },
-    { num: 'iii', value: stats.articlesRead,     label: '— статей —',     trend: stats.trends.articles },
-    { num: 'iv',  value: stats.progress,         suffix: '%', label: '— прогресс —', trend: stats.trends.progress },
+  // Путь из шести этапов: что сделано и что дальше
+  const steps = [
+    { label: 'Аккаунт', done: true, next: '' },
+    { label: 'Тест', done: Boolean(result), next: 'Пройди тест: 28 вопросов о фигуре, лице, цвете и стиле' },
+    { label: 'Типаж', done: Boolean(result), next: 'Открой свой типаж и посмотри, какие силуэты тебе идут' },
+    { label: 'Гардероб', done: items.length >= 3, next: 'Добавь хотя бы три вещи, и ZM соберёт из них образы' },
+    { label: 'Образы', done: looks.length >= 1, next: 'Сохрани первый образ под сезон и ситуацию' },
+    { label: 'Капсула', done: looks.length >= 5, next: 'Собери пять образов: это твоя капсула на каждый день' },
   ]
+  const doneCount = steps.filter((s) => s.done).length
+  const nextStep = steps.find((s) => !s.done)
+
+  const handleNext = () => {
+    if (!result) onRefine()
+    else onOpenWardrobe()
+  }
 
   return (
-    <div className={styles.profile}>
-
-      {/* === HERO === */}
-      <section className={styles.hero}>
-        <div className={styles.heroGrid} aria-hidden="true">
-          <svg viewBox="0 0 1000 400" preserveAspectRatio="none">
-            <line x1="0" y1="100" x2="1000" y2="100" />
-            <line x1="0" y1="200" x2="1000" y2="200" />
-            <line x1="0" y1="300" x2="1000" y2="300" />
-            <line x1="200" y1="0" x2="200" y2="400" />
-            <line x1="400" y1="0" x2="400" y2="400" />
-            <line x1="600" y1="0" x2="600" y2="400" />
-            <line x1="800" y1="0" x2="800" y2="400" />
-          </svg>
-        </div>
-        <span className={styles.heroWatermark}>{watermarkLetter}</span>
-
-        <div className={styles.heroCorners}>
-          <span>— style code · est. 2026 —</span>
-          {hasResult && (
-            <span>chapter <b>{kibbeChapter}</b> / member 014</span>
-          )}
+    <div className={styles.page}>
+      <section className={styles.card}>
+        <div className={styles.identity}>
+          <span className={styles.avatar}>{initial}</span>
+          <div className={styles.who}>
+            <h1 className={styles.name}>{name}</h1>
+            <p className={styles.email}>{user.email}</p>
+            {isDemoUser(user) && <span className={styles.demoBadge}>демо · данные только на этом устройстве</span>}
+          </div>
         </div>
 
-        <div className={styles.heroContent}>
-          <div>
-            <p className={styles.heroEyebrow}>
-              {hasResult
-                ? `— member · ${kibbeTypeName.toLowerCase()} —`
-                : '— новичок · добро пожаловать —'}
-            </p>
-            <h1 className={styles.heroName}>
-              {userName.split(' ').map((part, i, arr) => (
-                <React.Fragment key={i}>
-                  {part}
-                  {i < arr.length - 1 && <br />}
-                </React.Fragment>
-              ))}
-            </h1>
-            <div className={styles.heroTypeline}>
-              {hasResult ? (
-                <>
-                  <span className={styles.heroTypeName}>
-                    {kibbeTypeName} · {kibbeChapter}
-                  </span>
-                  <span className={styles.heroDivider}>·</span>
-                  <span className={styles.heroTag}>tomsk · 2026</span>
-                </>
-              ) : (
-                <span className={styles.heroTag}>— типаж не определён —</span>
-              )}
+        {result ? (
+          <button type="button" className={styles.typeRow} onClick={onOpenResult}>
+            <span className={styles.typeChips}>
+              <span className={`${styles.tag} ${styles.tagWine}`}>{result.bodyTypeName}</span>
+              {result.colourSeasonName && <span className={styles.tag}>{result.colourSeasonName}</span>}
+              {result.aestheticName && <span className={styles.tag}>{result.aestheticName}</span>}
+            </span>
+            <ChevronRightIcon />
+          </button>
+        ) : (
+          <p className={styles.noType}>Типаж появится после теста</p>
+        )}
+
+        <div className={styles.stats}>
+          <div className={styles.stat}>
+            <b>{items.length}</b>
+            <span>вещей</span>
+          </div>
+          <div className={styles.stat}>
+            <b>{looks.length}</b>
+            <span>образов</span>
+          </div>
+          <div className={styles.stat}>
+            <b>{layersDone}/4</b>
+            <span>частей теста</span>
+          </div>
+        </div>
+      </section>
+
+      <div className={styles.columns}>
+        <section className={styles.journey} aria-label="Твой путь">
+          <div className={styles.journeyHead}>
+            <h2 className={styles.sectionTitle}>Твой путь</h2>
+            <span className={styles.journeyCount}>
+              пройдено {doneCount} из {steps.length}
+            </span>
+          </div>
+          <ol className={styles.steps}>
+            {steps.map((s, i) => {
+              const isNext = s === nextStep
+              return (
+                <li key={s.label} className={s.done ? `${styles.step} ${styles.stepDone}` : isNext ? `${styles.step} ${styles.stepNext}` : styles.step}>
+                  <span className={styles.stepDot}>{s.done ? <CheckIcon size={12} /> : ROMAN[i]}</span>
+                  <span className={styles.stepLabel}>{s.label}</span>
+                </li>
+              )
+            })}
+          </ol>
+
+          {nextStep ? (
+            <div className={styles.nextCard}>
+              <p className={styles.nextEyebrow}>Следующий этап · {nextStep.label.toLowerCase()}</p>
+              <p className={styles.nextText}>{nextStep.next}</p>
+              <Button onClick={handleNext} iconRight={<ArrowRightIcon />}>
+                {!result ? 'Пройти тест' : 'Открыть гардероб'}
+              </Button>
             </div>
-          </div>
-          <div className={styles.heroCtaBlock}>
-            <span className={styles.heroCtaMeta}>
-              {hasResult ? '— расскажи о себе больше —' : '— первый шаг —'}
-            </span>
-            <button className={styles.heroCta} onClick={onRefine}>
-              {hasResult ? 'пройти тест заново →' : 'пройти тест →'}
-            </button>
-          </div>
-        </div>
-      </section>
+          ) : (
+            <div className={styles.nextCard}>
+              <p className={styles.nextEyebrow}>Все этапы пройдены</p>
+              <p className={styles.nextText}>Попроси ИИ-стилиста собрать образ на новый повод</p>
+            </div>
+          )}
+        </section>
 
-      {/* === TIMELINE === */}
-      <section className={styles.timeline}>
-        <div className={styles.timelineHeader}>
-          <span className={styles.timelineLabel}>— твой путь —</span>
-          <span className={styles.timelineProgress}>
-            пройдено <b>{completedSteps} / 6</b> этапов
-          </span>
-        </div>
-        <div className={styles.timelineBar}>
-          {journeySteps.map((step, i) => {
-            const status =
-              i + 1 < completedSteps ? 'done'
-                : i + 1 === completedSteps ? 'current'
-                : 'locked'
-            return (
-              <React.Fragment key={step.id}>
-                <span className={`${styles.step} ${styles[status]}`}>
-                  {step.label}
-                </span>
-                {i < journeySteps.length - 1 && (
-                  <span className={styles.stepArrow}>→</span>
-                )}
-              </React.Fragment>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* === META STATS === */}
-      <section className={styles.metaRow}>
-        {meta.map(cell => (
-          <div key={cell.num} className={styles.metaCell}>
-            <span className={styles.metaCellNum}>— {cell.num} —</span>
-            <span className={styles.metaCellVal}>
-              {cell.value}
-              {cell.suffix && <em>{cell.suffix}</em>}
-            </span>
-            <span className={styles.metaCellLabel}>{cell.label}</span>
-            {cell.trend !== 0 && (
-              <span className={styles.metaCellTrend}>
-                {cell.trend > 0 ? '↑' : '↓'} {cell.trend > 0 ? '+' : ''}{cell.trend}
-              </span>
+        <section className={styles.side}>
+          <div className={styles.sectionRow}>
+            <h2 className={styles.sectionTitle}>Сохранённые образы</h2>
+            {looks.length > 0 && (
+              <button type="button" className={styles.linkBtn} onClick={onOpenWardrobe}>
+                все
+              </button>
             )}
           </div>
-        ))}
-      </section>
-
-      {/* === BODY === */}
-      <div className={styles.body}>
-
-        <nav className={styles.sidebar}>
-          {navGroups.map(({ group, items }) => (
-            <React.Fragment key={group}>
-              <span className={styles.sidebarGroupLabel}>{group}</span>
-              {items.map(item => {
-                const disabled = item.requiresTest && !hasResult
-                return (
-                  <div
-                    key={item.id}
-                    className={`${styles.navItem} ${activeNav === item.id ? styles.active : ''} ${disabled ? styles.disabled : ''}`}
-                    onClick={() => handleNavClick(item.id, disabled)}
-                  >
-                    {item.label}
-                  </div>
-                )
-              })}
-            </React.Fragment>
-          ))}
-          <div className={styles.logoutItem} onClick={onLogout}>
-            выйти →
-          </div>
-        </nav>
-
-        <main className={styles.main}>
-
-          {hasResult ? (
-            <>
-              {/* === ОСНОВНОЙ РЕЗУЛЬТАТ — ТЕЛО === */}
-              <section>
-                <div className={styles.dividerSection}>
-                  <span className={styles.dividerSectionLabel}>— твой результат —</span>
-                </div>
-                <article className={styles.kibbeCard}>
-                  <div className={styles.kibbePortrait}>
-                    {/* портрет — пока пустой контейнер */}
-                  </div>
-                  <div className={styles.kibbeInfo}>
-                    <p className={styles.kibbeInfoEyebrow}>
-                      — {kibbeChapter} · {kibbeTypeName.toLowerCase()} —
-                    </p>
-                    <h3 className={styles.kibbeInfoTitle}>{kibbeTypeName}</h3>
-                    <p className={styles.kibbeInfoText}>{kibbeDescription}</p>
-                    {kibbeTraits.length > 0 && (
-                      <div className={styles.kibbeTraits}>
-                        {kibbeTraits.map((trait: string, i: number) => (
-                          <span key={i} className={styles.kibbeTrait}>
-                            — {trait} —
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </article>
-              </section>
-
-             
-              {result && (result.faceTypeName || result.colourSeasonName || result.aestheticName) && (
-                <section className={styles.layersSection}>
-                  <h3 className={styles.layersTitle}>Дополнительные слои</h3>
-
-                  {result.faceTypeName && (
-                    <div className={styles.layerBlock}>
-                      <span className={styles.layerLabel}>Лицо:</span>
-                      <span className={styles.layerValue}>{result.faceTypeName}</span>
-                      {result.faceDescription && (
-                        <p className={styles.layerDesc}>{result.faceDescription}</p>
-                      )}
-                    </div>
-                  )}
-
-                  {result.colourSeasonName && (
-                    <div className={styles.layerBlock}>
-                      <span className={styles.layerLabel}>Цветотип:</span>
-                      <span className={styles.layerValue}>{result.colourSeasonName}</span>
-                      {result.colourDescription && (
-                        <p className={styles.layerDesc}>{result.colourDescription}</p>
-                      )}
-                      {result.colourPalette && result.colourPalette.length > 0 && (
-                        <div className={styles.layerPalette}>
-                          {result.colourPalette.map((hex: string, i: number) => (
-                            <div
-                              key={i}
-                              className={styles.layerSwatch}
-                              style={{ background: hex }}
-                              title={hex}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {result.aestheticName && (
-                    <div className={styles.layerBlock}>
-                      <span className={styles.layerLabel}>Эстетика:</span>
-                      <span className={styles.layerValue}>{result.aestheticName}</span>
-                      {result.aestheticDescription && (
-                        <p className={styles.layerDesc}>{result.aestheticDescription}</p>
-                      )}
-                    </div>
-                  )}
-
-                  <div className={styles.layerDate}>
-                    Тест пройден: {new Date(result.answeredAt).toLocaleDateString('ru-RU')}
-                  </div>
-                </section>
-              )}
-
-              <section>
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionTitle}>— гардероб —</span>
-                  <span className={styles.sectionLink} onClick={onOpenWardrobe}>
-                    смотреть все →
-                  </span>
-                </div>
-                <div className={styles.wardrobeGrid}>
-                  {[
-                    { label: 'платье',  color: 'linear-gradient(180deg, #383d41, #2c1810)' },
-                    { label: 'блузка',  color: 'linear-gradient(135deg, #c4988a, #963132)' },
-                    { label: 'тренч',   color: 'linear-gradient(180deg, #efead4, #d8c4a8)' },
-                    { label: 'рубашка', color: 'linear-gradient(135deg, #5c1e1f, #4a1314)' },
-                  ].map((item, i) => (
-                    <div
-                      key={i}
-                      className={styles.wardrobeItem}
-                      style={{ background: item.color }}
-                    >
-                      <span className={styles.wardrobeTag}>— {item.label} —</span>
-                    </div>
-                  ))}
-                  <div
-                    className={`${styles.wardrobeItem} ${styles.wardrobeItemAdd}`}
-                    onClick={onOpenWardrobe}
-                  >
-                    <svg viewBox="0 0 24 24">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                    <span className={styles.wardrobeItemAddText}>— добавить —</span>
-                  </div>
-                </div>
-              </section>
-            </>
+          {looks.length === 0 ? (
+            <p className={styles.muted}>Пока пусто. Образы сохраняются из гардероба.</p>
           ) : (
-            <EmptyState onStartTest={onRefine} />
+            <div className={styles.looks}>
+              {looks.slice(-4).reverse().map((look) => (
+                <button key={look.id} type="button" className={styles.look} onClick={onOpenWardrobe}>
+                  <span className={styles.lookThumbs}>
+                    {look.itemIds.slice(0, 4).map((id) => {
+                      const item = items.find((it) => it.id === id)
+                      return <span key={id}>{item && <img src={item.photo} alt="" />}</span>
+                    })}
+                  </span>
+                  <span className={styles.lookName}>{look.name}</span>
+                </button>
+              ))}
+            </div>
           )}
 
-        </main>
-      </div>
+          <nav className={styles.menu} aria-label="Действия">
+            <button type="button" className={styles.menuItem} onClick={onAskAssistant}>
+              <span className={styles.menuIcon}>
+                <SparkleIcon size={18} />
+              </span>
+              ИИ-стилист
+              <ChevronRightIcon />
+            </button>
+            <button type="button" className={styles.menuItem} onClick={onOpenStore}>
+              <span className={styles.menuIcon}>
+                <StoreIcon size={18} />
+              </span>
+              ZM в примерочной
+              <ChevronRightIcon />
+            </button>
+            <button type="button" className={styles.menuItem} onClick={onRefine}>
+              <span className={styles.menuIcon}>↻</span>
+              Пройти тест заново
+              <ChevronRightIcon />
+            </button>
+          </nav>
 
+          <button type="button" className={styles.logout} onClick={onLogout}>
+            {isDemoUser(user) ? 'Выйти из демо' : 'Выйти из аккаунта'}
+          </button>
+        </section>
+      </div>
     </div>
   )
 }
-
-const EmptyState: React.FC<{ onStartTest: () => void }> = ({ onStartTest }) => (
-  <section>
-    <div className={styles.dividerSection}>
-      <span className={styles.dividerSectionLabel}>— что разблокируется —</span>
-    </div>
-    <div className={styles.previewGrid}>
-      {[
-        { num: '01', title: 'Твой типаж',     desc: 'Один из шести типажей по Кибби с подробным описанием' },
-        { num: '02', title: 'Гардероб',       desc: 'Загружай фото вещей и собирай образы по типажу' },
-        { num: '03', title: 'Рекомендации',   desc: 'Силуэты, ткани, цвета и аксессуары лично под тебя' },
-      ].map(card => (
-        <div key={card.num} className={styles.previewCard}>
-          <span className={styles.previewCardNum}>— {card.num} —</span>
-          <h4 className={styles.previewCardTitle}>{card.title}</h4>
-          <p className={styles.previewCardDesc}>{card.desc}</p>
-          <div className={styles.previewLock}>
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="11" width="18" height="11" rx="2" />
-              <path d="M7 11V7a5 5 0 0110 0v4" />
-            </svg>
-            <span className={styles.previewLockText}>— locked —</span>
-          </div>
-        </div>
-      ))}
-    </div>
-    <button
-      className={styles.heroCta}
-      onClick={onStartTest}
-      style={{ marginTop: '1.5rem', alignSelf: 'flex-start' }}
-    >
-      пройти тест →
-    </button>
-  </section>
-)
 
 export default Profile

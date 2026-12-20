@@ -1,0 +1,25 @@
+@use '../../../assets/styles/zm/tokens' as t;
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font: 500 18px/1.2 t.$font-display;
+  letter-spacing: -0.01em;
+  color: t.$ink;
+}
+
+.grow {
+  flex: 1;
+}
+
+.spacer {
+  width: 44px;
+  flex-shrink: 0;
+}

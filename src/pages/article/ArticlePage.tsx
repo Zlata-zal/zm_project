@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import styles from './Article.module.scss'
 import type { FullArticle } from './types'
+import { CATEGORY_COVERS } from './covers'
+import { ArrowLeftIcon, IconButton, ShareIcon } from '../../shared/ui'
 
 interface ArticlePageProps {
   article: FullArticle
@@ -17,6 +19,7 @@ const ArticlePage: React.FC<ArticlePageProps> = ({
 }) => {
   const [readProgress, setReadProgress] = useState(0)
   const [activeSection, setActiveSection] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -52,96 +55,101 @@ const ArticlePage: React.FC<ArticlePageProps> = ({
     year: 'numeric',
   })
 
+  const share = async () => {
+    const url = window.location.href
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: article.title, text: article.deck, url })
+      } else {
+        await navigator.clipboard.writeText(`${article.title} ${url}`)
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 2000)
+      }
+    } catch {
+      // пользователь закрыл окно «Поделиться»
+    }
+  }
+
   return (
-    <div className={styles.articlePage}>
-      <div className={styles.progressBar} style={{ width: `${readProgress}%` }} />
+    <div className={styles.page}>
+      <div className={styles.progress} style={{ width: `${readProgress}%` }} aria-hidden="true" />
 
-      <header className={styles.articleHeader}>
-        <button className={styles.backLink} onClick={onBack}>
-          ← к ленте
-        </button>
+      <div className={styles.topRow}>
+        <IconButton label="К статьям" icon={<ArrowLeftIcon />} onClick={onBack} />
+        <IconButton label={copied ? 'Ссылка скопирована' : 'Поделиться'} icon={<ShareIcon />} onClick={share} />
+      </div>
 
-        <p className={styles.articleEyebrow}>
-          — {article.categoryLabel} · {article.readTime} мин чтения —
-        </p>
-        <h1 className={styles.articleHeadline}>{article.title}</h1>
-        <p className={styles.articleDeck}>{article.deck}</p>
-
-        <div className={styles.articleMeta}>
-          <span><b>{article.author}</b></span>
-          <span>·</span>
-          <span>{dateString}</span>
+      <header className={styles.header}>
+        <div className={styles.cover}>
+          <img src={CATEGORY_COVERS[article.category]} alt="" />
         </div>
-
-        <div
-          className={styles.articleHero}
-          style={article.imageGradient ? { background: article.imageGradient } : undefined}
-        />
+        <div className={styles.headText}>
+          <p className={styles.eyebrow}>
+            {article.categoryLabel} · {article.readTime} мин чтения
+          </p>
+          <h1 className={styles.headline}>{article.title}</h1>
+          <p className={styles.deck}>{article.deck}</p>
+          <p className={styles.meta}>
+            <b>{article.author}</b> · {dateString}
+          </p>
+        </div>
       </header>
 
-      <div className={styles.articleLayout} ref={contentRef}>
-        <aside className={styles.sidebar}>
-          <div className={styles.sidebarSticky}>
-            <p className={styles.sidebarLabel}>— оглавление —</p>
-            <ul className={styles.toc}>
-              {tocItems.map(item => (
-                <li
-                  key={item.id}
-                  className={`${styles.tocItem} ${activeSection === item.id ? styles.tocItemActive : ''}`}
-                  onClick={() => {
-                    document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  }}
-                >
-                  {item.text}
+      <div className={styles.layout} ref={contentRef}>
+        {tocItems.length > 1 && (
+          <aside className={styles.toc} aria-label="Оглавление">
+            <p className={styles.tocLabel}>Оглавление</p>
+            <ul>
+              {tocItems.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={activeSection === item.id ? `${styles.tocItem} ${styles.tocItemOn}` : styles.tocItem}
+                    onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  >
+                    {item.text}
+                  </button>
                 </li>
               ))}
             </ul>
+          </aside>
+        )}
 
-            <div className={styles.shareBlock}>
-              <p className={styles.sidebarLabel}>— поделиться —</p>
-              <div className={styles.shareButtons}>
-                <button className={styles.shareBtn}>vk</button>
-                <button className={styles.shareBtn}>tg</button>
-                <button className={styles.shareBtn}>copy</button>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        <article className={styles.articleContent}>
+        <article className={styles.content}>
           {article.content.map((block, i) => {
             if (block.type === 'heading') {
               return (
-                <h2 key={i} id={block.id} className={styles.contentH2}>
+                <h2 key={i} id={block.id} className={styles.h2}>
                   {block.text}
                 </h2>
               )
             }
             if (block.type === 'paragraph') {
-              return <p key={i} className={styles.contentParagraph}>{block.text}</p>
+              return (
+                <p key={i} className={styles.p}>
+                  {block.text}
+                </p>
+              )
             }
             if (block.type === 'quote') {
               return (
-                <blockquote key={i} className={styles.contentPullquote}>
-                  «{block.text}»
-                  {block.author && <cite>— {block.author}</cite>}
+                <blockquote key={i} className={styles.quote}>
+                  <p>«{block.text}»</p>
+                  {block.author && <cite>{block.author}</cite>}
                 </blockquote>
               )
             }
             if (block.type === 'image') {
               return (
-                <figure key={i} className={styles.contentImage}>
-                  <div
-                    className={styles.contentImageBg}
-                    style={block.gradient ? { background: block.gradient } : undefined}
-                  />
+                <figure key={i} className={styles.figure}>
+                  {block.src ? <img src={block.src} alt={block.caption ?? ''} /> : <div className={styles.figurePlaceholder} />}
                   {block.caption && <figcaption>{block.caption}</figcaption>}
                 </figure>
               )
             }
             if (block.type === 'list') {
               return (
-                <ul key={i} className={styles.contentList}>
+                <ul key={i} className={styles.list}>
                   {block.items.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -154,25 +162,17 @@ const ArticlePage: React.FC<ArticlePageProps> = ({
       </div>
 
       {related.length > 0 && (
-        <section className={styles.relatedSection}>
-          <h3 className={styles.relatedHeading}>— читать дальше —</h3>
+        <section className={styles.related}>
+          <h2 className={styles.relatedTitle}>Читать дальше</h2>
           <div className={styles.relatedGrid}>
-            {related.map(rel => (
-              <article
-                key={rel.id}
-                className={styles.relatedCard}
-                onClick={() => onOpenArticle?.(rel.id)}
-              >
-                <div
-                  className={styles.relatedImage}
-                  style={rel.imageGradient ? { background: rel.imageGradient } : undefined}
-                />
-                <div className={styles.relatedInfo}>
-                  <span className={styles.relatedCat}>— {rel.categoryLabel} —</span>
-                  <h4 className={styles.relatedTitle}>{rel.title}</h4>
-                  <p className={styles.relatedDeck}>{rel.deck}</p>
-                </div>
-              </article>
+            {related.map((rel) => (
+              <button key={rel.id} type="button" className={styles.relatedCard} onClick={() => onOpenArticle?.(rel.id)}>
+                <img src={CATEGORY_COVERS[rel.category]} alt="" />
+                <span>
+                  <small>{rel.categoryLabel}</small>
+                  <b>{rel.title}</b>
+                </span>
+              </button>
             ))}
           </div>
         </section>

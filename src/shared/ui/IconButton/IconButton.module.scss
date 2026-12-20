@@ -1,0 +1,32 @@
+@use '../../../assets/styles/zm/tokens' as t;
+@use '../../../assets/styles/zm/mixins' as zm;
+
+.btn {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: t.$radius-pill;
+  color: t.$ink;
+}
+
+.glass {
+  @include zm.glass-light;
+  box-shadow: t.$shadow-soft;
+}
+
+.surface {
+  background: t.$surface;
+  border: 1px solid t.$line;
+}
+
+.wine {
+  border: none;
+  background: t.$wine;
+  color: t.$on-wine;
+}

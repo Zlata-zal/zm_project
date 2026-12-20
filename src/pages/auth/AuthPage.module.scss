@@ -1,0 +1,238 @@
+@use '../../assets/styles/zm/tokens' as t;
+@use '../../assets/styles/zm/mixins' as zm;
+
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  background: t.$cloud;
+  font-family: t.$font-text;
+  color: t.$ink;
+}
+
+.aside {
+  display: none;
+  position: relative;
+  flex: 1 1 50%;
+  overflow: hidden;
+
+  @media (min-width: 900px) {
+    display: block;
+  }
+}
+
+.asidePhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.asideCaption {
+  @include zm.glass(t.$radius-l);
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: t.$aqua-ink;
+  }
+}
+
+.asideLogo {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: t.$radius-s;
+  background: t.$wine;
+  color: t.$on-wine;
+  font: 600 14px t.$font-display;
+}
+
+.panel {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+
+  @media (min-width: 900px) {
+    justify-content: center;
+    padding: 48px;
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font: 500 28px/1.1 t.$font-display;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0;
+  font-size: 15px;
+  color: t.$ink-2;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  padding-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$ink-2;
+}
+
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-m;
+  background: t.$white;
+  color: t.$ink;
+  font: 400 16px t.$font-text; // 16px: iOS не приближает поле при фокусе
+
+  &::placeholder {
+    color: t.$placeholder;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: t.$aqua-pantone;
+    box-shadow: 0 0 0 3px rgba(169, 222, 225, 0.6);
+  }
+}
+
+.passwordRow {
+  position: relative;
+  display: block;
+
+  .input {
+    padding-right: 56px;
+  }
+}
+
+.eye {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: t.$radius-pill;
+  background: transparent;
+  color: t.$muted;
+}
+
+.eyeOn {
+  background: t.$aqua-tint;
+  color: t.$aqua-ink;
+}
+
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: t.$ink-2;
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: t.$wine;
+  }
+}
+
+.error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: t.$radius-s;
+  background: t.$blush;
+  color: t.$wine-deep;
+  font-size: 14px;
+}
+
+.next {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: t.$muted;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px dashed t.$line-strong;
+  border-radius: t.$radius-l;
+  background: t.$surface;
+}
+
+.demoTitle {
+  margin: 0;
+  font: 500 14px t.$font-display;
+}
+
+.demoText {
+  margin: 0;
+  font-size: 13px;
+  color: t.$muted;
+}
+
+.demoButtons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.demoBtn {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-m;
+  background: t.$white;
+  color: t.$ink;
+  font: 600 13px/1.25 t.$font-text;
+}

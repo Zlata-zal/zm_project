@@ -1,0 +1,286 @@
+@use '../../assets/styles/zm/tokens' as t;
+@use '../../assets/styles/zm/mixins' as zm;
+
+.page {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: t.$font-text;
+  color: t.$ink;
+  text-align: left;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 4px 4px;
+}
+
+.date {
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$muted;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.title {
+  margin: 0;
+  font: 500 26px/1.1 t.$font-display;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.typeCard {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: 150px;
+  padding: 20px;
+  border: none;
+  border-radius: t.$radius-l;
+  background: t.$wine;
+  color: t.$on-wine;
+  font-family: t.$font-text;
+  text-align: left;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: t.$on-wine-muted;
+}
+
+.typeName {
+  font: 500 24px/1.15 t.$font-display;
+}
+
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.traitOutline {
+  background: transparent;
+  border-color: t.$wine-line;
+  color: t.$on-wine;
+}
+
+.emptyType {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.emptyText {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: t.$on-wine-muted;
+}
+
+.ask,
+.wardrobe {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 18px 8px 8px;
+  font-family: t.$font-text;
+  text-align: left;
+}
+
+.ask {
+  @include zm.glass(t.$radius-pill);
+  color: t.$ink;
+}
+
+.wardrobe {
+  border: 1px solid t.$line;
+  border-radius: t.$radius-l;
+  background: t.$surface;
+  color: t.$ink;
+}
+
+.askIcon,
+.wardrobeIcon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: t.$radius-pill;
+}
+
+.askIcon {
+  background: t.$wine;
+  color: t.$on-wine;
+}
+
+.wardrobeIcon {
+  background: t.$blush;
+  color: t.$wine-deep;
+}
+
+.askText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 13px;
+    color: t.$muted;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 120px;
+}
+
+.tileLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$aqua-ink;
+}
+
+.tileLabelMuted {
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$muted;
+}
+
+.tileValue {
+  font: 500 15px/1.25 t.$font-display;
+}
+
+.tileHint,
+.tileHintMuted {
+  margin-top: auto;
+  font-size: 13px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tileHint {
+  color: t.$aqua-ink-2;
+}
+
+.tileHintMuted {
+  color: t.$muted;
+}
+
+.dots {
+  display: flex;
+  margin-top: auto;
+}
+
+.dot {
+  width: 26px;
+  height: 26px;
+  border-radius: t.$radius-pill;
+  border: 2px solid t.$white;
+
+  & + & {
+    margin-left: -8px;
+  }
+}
+
+.article {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 18px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-l;
+  background: t.$surface;
+  color: t.$ink;
+  font-family: t.$font-text;
+  text-align: left;
+}
+
+.articleTag {
+  padding: 4px 10px;
+  border-radius: t.$radius-pill;
+  background: t.$blush;
+  color: t.$wine-deep;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.articleTitle {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.articleMeta {
+  font-size: 13px;
+  color: t.$muted;
+}
+
+// Компьютер: две колонки, типаж слева крупно
+@media (min-width: 900px) {
+  .page {
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .head {
+    grid-column: 1 / -1;
+  }
+
+  .typeCard,
+  .emptyType {
+    grid-row: span 2;
+    justify-content: flex-end;
+    min-height: 260px;
+  }
+
+  .typeName {
+    font-size: 40px;
+  }
+}

@@ -1,7 +1,8 @@
 @use './assets/styles/variables' as *;
+@use './assets/styles/zm/theme';
 
 :root {
-  font-family: 'Zerno';
+  font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
   font-synthesis: none;
@@ -20,7 +21,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: $color-bg-base;
+  background-color: #f0eee9; // Cloud Dancer
+  color: #201a1c;
 }
 
 #root {

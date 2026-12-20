@@ -1,139 +1,99 @@
-@use '../../assets/styles/variables' as *;
+@use '../../assets/styles/zm/tokens' as t;
+@use '../../assets/styles/zm/mixins' as zm;
 
-.appHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 2rem;
-  border-bottom: 1px solid rgba($color-secondary-soft, 0.2);
-  backdrop-filter: blur(14px);
-  background: linear-gradient(
-    to bottom,
-    rgba($color-bg-deep, 0.9),
-    rgba($color-bg-deep, 0.65),
-    transparent
-  );
+.header {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 40;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  background: rgba(240, 238, 233, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(226, 222, 214, 0.7);
 }
 
-.headerLeft {
+.inner {
+  max-width: 1120px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 16px;
 }
 
-.logoMark {
-  display: inline-flex;
-  align-items: center;
+.logo {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: t.$radius-s;
+  background: t.$wine;
+  color: t.$on-wine;
+  font: 600 14px t.$font-display;
+}
+
+.nav {
+  flex: 1;
+  display: flex;
   justify-content: center;
-  width: 45px;
-  height: 45px;
-  border-radius: 999px;
-  border: 1px solid rgba($color-primary-soft, 0.6);
-  background: radial-gradient(circle at 20% 0%, $color-primary, $color-primary-hover);
-  box-shadow:
-    0 0 18px rgba($color-primary, 0.6),
-    0 0 45px rgba($color-secondary-soft, 0.45);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-size: 0.9rem;
-  color: $color-surface-light-start;
+  gap: 4px;
+
+  // На телефоне разделы живут в нижнем меню
+  @media (max-width: 899px) {
+    visibility: hidden;
+  }
 }
 
-.headerNav {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.navButton {
-  border-radius: 999px;
-  border: 1px solid transparent;
-  padding: 0.45rem 1.1rem;
-  font-size: 1.0rem;
-  font-weight: 500;
+.link {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: t.$radius-pill;
   background: transparent;
-  color: $color-primary;
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.12s ease;
+  color: t.$ink;
+  font: 500 15px t.$font-text;
 
   &:hover {
-    background-color: rgba($color-secondary-soft, 0.16);
-    border-color: rgba($color-secondary-soft, 0.35);
-    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.7);
   }
 }
 
-.navPrimary {
-  background: linear-gradient(135deg, $color-primary, $color-primary-soft, $color-secondary);
-  color: $color-surface-light-start;
-  box-shadow:
-    0 10px 25px rgba($color-primary-soft, 0.35),
-    0 0 0 1px rgba($color-primary-soft, 0.4);
-
-  &:hover {
-    background: linear-gradient(135deg, $color-primary-hover, $color-primary, $color-secondary-hover);
-    border-color: transparent;
-  }
+.linkActive {
+  background: t.$white;
+  color: t.$wine;
+  font-weight: 600;
+  box-shadow: t.$shadow-soft;
 }
 
-// === МОБИЛЬНЫЕ ===
-@media (max-width: 768px) {
-  .appHeader {
-    padding: 0.8rem 1rem;
-    flex-wrap: nowrap;             // строго в одну линию
-    gap: 0.5rem;
-  }
-
-  .logoMark {
-    width: 38px;
-    height: 38px;
-    font-size: 0.8rem;
-    flex-shrink: 0;                // не сжимать лого
-  }
-
-  .headerNav {
-    gap: 0.3rem;
-    flex-shrink: 1;                // навигация может сжиматься
-    min-width: 0;                  // важно для flex
-  }
-
-  .navButton {
-    padding: 0.35rem 0.7rem;
-    font-size: 0.78rem;
-    white-space: nowrap;           // текст кнопки не переносится
-  }
+.login {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: t.$radius-pill;
+  background: t.$wine;
+  color: t.$on-wine;
+  font: 600 15px t.$font-text;
 }
 
-
-@media (max-width: 480px) {
-  .appHeader {
-    padding: 0.7rem 0.75rem;
-  }
-
-  .logoMark {
-    width: 34px;
-    height: 34px;
-    font-size: 0.75rem;
-  }
-
-  .headerNav {
-    gap: 0.2rem;
-  }
-
-  .navButton {
-    padding: 0.3rem 0.55rem;
-    font-size: 0.72rem;
-  }
-
-  // Primary-кнопка чуть выделяется размером
-  .navPrimary {
-    padding: 0.35rem 0.7rem;
-  }
+.avatar {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid t.$white;
+  border-radius: t.$radius-pill;
+  background: t.$aqua;
+  color: t.$aqua-ink;
+  font: 600 16px t.$font-display;
+  box-shadow: t.$shadow-soft;
 }

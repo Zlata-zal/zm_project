@@ -1,0 +1,52 @@
+// Подключается один раз (в index.scss или в точке входа приложения).
+// Выводит токены ZM как CSS-переменные, чтобы ими пользовались компоненты и страницы.
+@use './tokens' as t;
+
+:root {
+  --zm-bg: #{t.$cloud};
+  --zm-surface: #{t.$surface};
+  --zm-white: #{t.$white};
+  --zm-line: #{t.$line};
+  --zm-line-strong: #{t.$line-strong};
+  --zm-tab-track: #{t.$tab-track};
+
+  --zm-ink: #{t.$ink};
+  --zm-ink-2: #{t.$ink-2};
+  --zm-muted: #{t.$muted};
+  --zm-placeholder: #{t.$placeholder};
+  --zm-disabled: #{t.$disabled};
+
+  --zm-aqua-pantone: #{t.$aqua-pantone};
+  --zm-aqua: #{t.$aqua};
+  --zm-aqua-tint: #{t.$aqua-tint};
+  --zm-aqua-ink: #{t.$aqua-ink};
+  --zm-aqua-ink-2: #{t.$aqua-ink-2};
+
+  --zm-wine: #{t.$wine};
+  --zm-wine-deep: #{t.$wine-deep};
+  --zm-wine-soft: #{t.$wine-soft};
+  --zm-wine-line: #{t.$wine-line};
+  --zm-blush: #{t.$blush};
+  --zm-on-wine: #{t.$on-wine};
+  --zm-on-wine-muted: #{t.$on-wine-muted};
+
+  --zm-font-display: #{t.$font-display};
+  --zm-font-text: #{t.$font-text};
+
+  --zm-radius-s: #{t.$radius-s};
+  --zm-radius-m: #{t.$radius-m};
+  --zm-radius-l: #{t.$radius-l};
+  --zm-radius-xl: #{t.$radius-xl};
+  --zm-radius-pill: #{t.$radius-pill};
+
+  --zm-glass-bg: #{t.$glass-bg};
+  --zm-glass-border: #{t.$glass-border};
+  --zm-glass-shadow: #{t.$glass-shadow};
+  --zm-glass-blur: #{t.$glass-blur};
+
+  --zm-shadow-wine: #{t.$shadow-wine};
+  --zm-shadow-soft: #{t.$shadow-soft};
+
+  // Высота нижнего меню с отступом: страницы добавляют её снизу, чтобы контент не уходил под меню
+  --zm-tabbar-space: calc(68px + 20px + env(safe-area-inset-bottom, 0px));
+}

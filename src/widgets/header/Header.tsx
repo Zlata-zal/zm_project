@@ -1,55 +1,57 @@
-import React, { useState } from 'react'
-import AuthModal, { type AuthUser } from '../auth/AuthModal'
+import React from 'react'
+import type { AuthUser } from '../auth/AuthModal'
+import type { Navigate, View } from '../../app/navigation'
 import styles from './Header.module.scss'
-
 
 interface HeaderProps {
   user: AuthUser | null
-  onNavigate: (to: 'home' | 'test' | 'profile' | 'wardrobe' | 'articles' | 'article') => void
-  onAuthSuccess: (payload: { user: AuthUser; mode: 'login' | 'register' }) => void
+  activeView: View
+  onNavigate: Navigate
 }
-const Header: React.FC<HeaderProps> = ({ user, onNavigate, onAuthSuccess }) => {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
+
+const LINKS: { view: View; label: string; needsUser?: boolean }[] = [
+  { view: 'home', label: 'Главная' },
+  { view: 'wardrobe', label: 'Гардероб', needsUser: true },
+  { view: 'assistant', label: 'ИИ-стилист' },
+  { view: 'articles', label: 'Статьи' },
+]
+
+const Header: React.FC<HeaderProps> = ({ user, activeView, onNavigate }) => {
+  const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase()
+  const isActive = (v: View) => activeView === v || (v === 'articles' && activeView === 'article')
 
   return (
-    <>
-      <header className={styles.appHeader}>
-        <div className={styles.headerLeft}>
-          <span className={styles.logoMark}>ЗМ</span>
-        </div>
-        <nav className={styles.headerNav}>
-          <button className={styles.navButton} onClick={() => onNavigate('home')}>
-            Главная
-          </button>
-          <button className={styles.navButton} onClick={() => onNavigate('articles')}>
-            Статьи
-          </button>
-          <button
-            className={styles.navButton}
-            onClick={() => {
-              if (user) onNavigate('profile')
-              else setIsAuthModalOpen(true)
-            }}
-          >
-            Профиль
-          </button>
-          <button
-            className={`${styles.navButton} ${styles.navPrimary}`}
-            onClick={() => setIsAuthModalOpen(true)}
-          >
-            {user ? 'Profile' : 'Log in'}
-          </button>
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <button type="button" className={styles.logo} onClick={() => onNavigate('home')} aria-label="ZM, на главную">
+          ZM
+        </button>
+
+        <nav className={styles.nav} aria-label="Разделы">
+          {LINKS.filter((l) => !l.needsUser || user).map((l) => (
+            <button
+              key={l.view}
+              type="button"
+              className={isActive(l.view) ? `${styles.link} ${styles.linkActive}` : styles.link}
+              aria-current={isActive(l.view) ? 'page' : undefined}
+              onClick={() => onNavigate(l.view)}
+            >
+              {l.label}
+            </button>
+          ))}
         </nav>
-      </header>
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={payload => {
-          onAuthSuccess(payload)
-          setIsAuthModalOpen(false)
-        }}
-      />
-    </>
+
+        {user ? (
+          <button type="button" className={styles.avatar} onClick={() => onNavigate('profile')} aria-label="Профиль">
+            {initial}
+          </button>
+        ) : (
+          <button type="button" className={styles.login} onClick={() => onNavigate('auth')}>
+            Войти
+          </button>
+        )}
+      </div>
+    </header>
   )
 }
 

@@ -1,0 +1,52 @@
+// Миксины ZM: стекло, фокус, нажатие. Ничего не выводят, пока их не включат.
+@use './tokens' as t;
+
+// Голубое стекло: меню, плашки, карточки.
+// Размытие работает, только когда под элементом есть контент (фото, цветные блоки).
+@mixin glass($radius: t.$radius-l) {
+  background: t.$glass-bg;
+  border: 1px solid t.$glass-border;
+  border-radius: $radius;
+  box-shadow: t.$glass-shadow;
+  -webkit-backdrop-filter: t.$glass-blur;
+  backdrop-filter: t.$glass-blur;
+}
+
+// Светлое стекло для мелких элементов поверх фото: метки, кнопки «назад».
+@mixin glass-light($radius: t.$radius-pill) {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: $radius;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 3px solid t.$aqua;
+    outline-offset: 2px;
+  }
+}
+
+@mixin pressable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}

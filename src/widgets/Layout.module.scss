@@ -1,24 +1,53 @@
-@use '../assets/styles/variables' as *;
+@use '../assets/styles/zm/tokens' as t;
 
+// Фон приложения: Cloud Dancer с лёгким голубым светом сверху
 .app {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at top left, $color-bg-panel, $color-bg-deep 55%, $color-bg-base);
-  color: $color-text-primary;
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(169, 222, 225, 0.45), transparent 70%),
+    t.$cloud;
+  color: t.$ink;
+  font-family: t.$font-text;
 }
 
-.appMain {
+.main {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 3rem 1.5rem 3.5rem;
+  padding: 32px 24px 56px;
 }
 
-@media (max-width: 768px) {
-  .appMain {
-    padding: 2.4rem 1.2rem 2.8rem;
+.bare {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: t.$cloud;
+  color: t.$ink;
+  font-family: t.$font-text;
+}
+
+@media (max-width: 899px) {
+  .main {
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 32px;
   }
+
+  // Место под нижнее меню, чтобы оно не закрывало контент
+  .withTabBar {
+    padding-bottom: calc(24px + var(--zm-tabbar-space));
+  }
+
+  // На телефоне разделы в нижнем меню, а шапка и длинный подвал не нужны
+  .headerDesktopOnly,
+  .footerDesktopOnly {
+    display: none;
+  }
+}
+
+.headerDesktopOnly {
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }

@@ -1,0 +1,67 @@
+@use '../../../assets/styles/zm/tokens' as t;
+@use '../../../assets/styles/zm/mixins' as zm;
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: t.$radius-pill;
+  font-family: t.$font-text;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.clickable {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 40px;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.default {
+  background: t.$surface;
+  border-color: t.$line;
+  color: t.$ink;
+
+  &.active {
+    background: t.$ink;
+    border-color: t.$ink;
+    color: t.$cloud;
+    font-weight: 600;
+  }
+}
+
+.aqua {
+  background: t.$aqua;
+  color: t.$aqua-ink;
+  font-weight: 600;
+}
+
+.blush {
+  background: t.$blush;
+  color: t.$wine-deep;
+  font-weight: 600;
+}
+
+.glass {
+  @include zm.glass-light;
+  color: t.$aqua-ink;
+  font-weight: 600;
+}
+
+.aqua.active,
+.blush.active,
+.glass.active {
+  background: t.$wine;
+  border-color: t.$wine;
+  color: t.$on-wine;
+}

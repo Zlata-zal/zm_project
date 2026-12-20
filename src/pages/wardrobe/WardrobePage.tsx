@@ -1,332 +1,321 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import styles from './WardrobePage.module.scss'
-import { type AuthUser } from '../../widgets/auth/AuthModal'
-import type { WardrobeItem, Look} from '../wardrobe/types'
-import { categoryLabels } from './types'
-import { getItems, saveItem, deleteItem, getLooks } from '../wardrobe/wardrobeStorage'
+import type { AuthUser } from '../../widgets/auth/AuthModal'
+import type { WardrobeCategory, WardrobeItem, Look } from './types'
+import { categoryLabels, categoryLabelsSingular } from './types'
+import { getItems, saveItem, deleteItem, getLooks, saveLook, deleteLook } from './wardrobeStorage'
 import AddItemModal from './AddItemModal'
+import { SEASONS, SITUATIONS, buildLook, type Season, type Situation } from './occasions'
+import { plural } from '../../shared/lib/plural'
+import { Button, CloseIcon, IconButton, PlusIcon, SegmentedControl, SparkleIcon } from '../../shared/ui'
 
 interface WardrobePageProps {
   user: AuthUser | null
-  onBack: () => void
-  onMoreQuestions: () => void
+  onAskAssistant: () => void
+  onStartTest: () => void
 }
 
-type FilterType = 'all' | 'mine' | 'recommendations' | 'favorites'
+type Filter = 'all' | WardrobeCategory
 
-const WardrobePage: React.FC<WardrobePageProps> = ({ user, onBack}) => {
+// Сезон по текущему месяцу: декабрь–февраль зима и т.д.
+const currentSeason = (): Season => {
+  const m = new Date().getMonth()
+  if (m === 11 || m <= 1) return 'winter'
+  if (m <= 4) return 'spring'
+  if (m <= 7) return 'summer'
+  return 'autumn'
+}
+
+const WardrobePage: React.FC<WardrobePageProps> = ({ user, onAskAssistant, onStartTest }) => {
   const [items, setItems] = useState<WardrobeItem[]>([])
   const [looks, setLooks] = useState<Look[]>([])
-  const [filter, setFilter] = useState<FilterType>('all')
+  const [season, setSeason] = useState<Season>(currentSeason)
+  const [situation, setSituation] = useState<Situation>('work')
+  const [variant, setVariant] = useState(0)
+  const [filter, setFilter] = useState<Filter>('all')
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<WardrobeItem | null>(null)
+  const [savedNote, setSavedNote] = useState<string | null>(null)
 
-  // Загрузка данных
   useEffect(() => {
-    const load = async () => {
-      const [loadedItems, loadedLooks] = await Promise.all([getItems(), getLooks()])
+    Promise.all([getItems(), getLooks()]).then(([loadedItems, loadedLooks]) => {
       setItems(loadedItems)
       setLooks(loadedLooks)
-    }
-    load()
+    })
   }, [])
+
+  const seasonInfo = SEASONS.find((s) => s.value === season) ?? SEASONS[0]
+  const situationInfo = SITUATIONS.find((s) => s.value === situation) ?? SITUATIONS[0]
+  const lookItems = useMemo(() => buildLook(items, season, situation, variant), [items, season, situation, variant])
+  const lookName = `${situationInfo.label} · ${seasonInfo.low}`
+
+  const categoriesInUse = (Object.keys(categoryLabels) as WardrobeCategory[]).filter((c) => items.some((i) => i.category === c))
+  const filteredItems = filter === 'all' ? items : items.filter((i) => i.category === filter)
+  const typeName = user?.kibbeResult?.bodyTypeName
 
   const handleSaveItem = async (data: Omit<WardrobeItem, 'id' | 'addedAt'>) => {
     const newItem = await saveItem(data)
-    setItems(prev => [...prev, newItem])
+    setItems((prev) => [...prev, newItem])
     setIsAddOpen(false)
   }
 
   const handleDeleteItem = async (id: string) => {
-    if (!confirm('Удалить эту вещь из гардероба?')) return
     await deleteItem(id)
-    setItems(prev => prev.filter(i => i.id !== id))
+    setItems((prev) => prev.filter((i) => i.id !== id))
     setSelectedItem(null)
   }
 
-  // Фильтрация
-  const filteredItems = items.filter(item => {
-    if (filter === 'all') return true
-    if (filter === 'mine') return !item.isRecommendation
-    if (filter === 'recommendations') return item.isRecommendation
-    return true
-  })
+  const handleSaveLook = async () => {
+    if (lookItems.length < 2) return
+    const look = await saveLook({
+      name: lookName,
+      description: `${situationInfo.tip}; ${seasonInfo.tip}`,
+      itemIds: lookItems.map((i) => i.id),
+    })
+    setLooks((prev) => [...prev, look])
+    setSavedNote(`Образ «${lookName}» сохранён`)
+    window.setTimeout(() => setSavedNote(null), 2500)
+  }
 
-  const userKibbeType = user?.kibbeResult?.bodyTypeName
-  const featuredLook = looks.find(l => l.isFeatured) || looks[0]
-  const restLooks = looks.filter(l => l.id !== featuredLook?.id).slice(0, 4)
+  const handleDeleteLook = async (id: string) => {
+    await deleteLook(id)
+    setLooks((prev) => prev.filter((l) => l.id !== id))
+  }
 
   return (
-    <div className={styles.wardrobePage}>
-
-      {/* === ШАПКА === */}
-      <div className={styles.header}>
-        <div className={styles.headerLeft}>
-          <p className={styles.eyebrow}>— твоё ателье —</p>
-          <h1 className={styles.title}>Atelier</h1>
-          {userKibbeType && (
-            <p className={styles.subtitle}>
-              собрано для <b>{userKibbeType.toLowerCase()}</b>
-            </p>
-          )}
-        </div>
-
-        <div className={styles.headerRight}>
-          <div className={styles.stats}>
-            <b>{items.length}</b> вещей<br />
-            <b>{looks.length}</b> луков
-          </div>
-          <button className={styles.backLink} onClick={onBack}>
-            ← в профиль
+    <div className={styles.page}>
+      <header className={styles.head}>
+        <p className={styles.eyebrow}>твоё ателье</p>
+        <h1 className={styles.title}>Гардероб</h1>
+        {typeName ? (
+          <p className={styles.sub}>
+            подобрано для <b>{typeName}</b>
+          </p>
+        ) : (
+          <button type="button" className={styles.subLink} onClick={onStartTest}>
+            Пройди тест, чтобы образы учитывали твой типаж
           </button>
-        </div>
-      </div>
-
-      {/* === ФИЛЬТРЫ === */}
-      <div className={styles.filters}>
-        {[
-          { id: 'all', label: 'все' },
-          { id: 'mine', label: 'мои вещи' },
-          { id: 'recommendations', label: 'рекомендации' },
-          { id: 'favorites', label: 'избранное' },
-        ].map(f => (
-          <span
-            key={f.id}
-            className={`${styles.chip} ${filter === f.id ? styles.chipActive : ''}`}
-            onClick={() => setFilter(f.id as FilterType)}
-          >
-            {f.label}
-          </span>
-        ))}
-      </div>
-
-      {/* === РАЗДЕЛ I: КОЛЛЕКЦИЯ === */}
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h3 className={styles.sectionTitle}>
-            <span className={styles.sectionNum}>— i —</span>
-            Коллекция
-          </h3>
-          <span className={styles.sectionCount}>
-            {filteredItems.length} {filteredItems.length === 1 ? 'элемент' : 'элементов'}
-          </span>
-        </div>
-
-        {filteredItems.length === 0 ? (
-          <div className={styles.emptyCollection}>
-            <p className={styles.emptyText}>
-              {filter === 'mine'
-                ? 'Пока нет своих вещей — добавь первую'
-                : 'В этой категории пока ничего нет'}
-            </p>
-            <button
-              className={styles.btnAdd}
-              onClick={() => setIsAddOpen(true)}
-            >
-              + добавить вещь
-            </button>
-          </div>
-        ) : (
-          <div className={styles.itemsGrid}>
-            {filteredItems.map((item, i) => (
-              <article
-                key={item.id}
-                className={`${styles.itemTile} ${getTileSize(i)}`}
-                onClick={() => setSelectedItem(item)}
-              >
-                <div
-                  className={styles.itemPhoto}
-                  style={{ background: `${item.colour}22` }}
-                >
-                  <img src={item.photo} alt={item.title} />
-                </div>
-                <div className={styles.itemOverlay}>
-                  <span className={`${styles.itemTag} ${item.isRecommendation ? styles.itemTagRec : ''}`}>
-                    {item.isRecommendation ? '— рек. —' : '— моё —'}
-                  </span>
-                  <h4 className={styles.itemName}>{item.title}</h4>
-                </div>
-              </article>
-            ))}
-
-            {/* Кнопка добавления */}
-            <button
-              className={`${styles.itemTile} ${styles.itemAdd}`}
-              onClick={() => setIsAddOpen(true)}
-            >
-              <span className={styles.addPlus}>+</span>
-              <span className={styles.addText}>— добавить —</span>
-            </button>
-          </div>
         )}
-      </section>
+      </header>
 
-      {/* === РАЗДЕЛ II: ЛУКИ === */}
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h3 className={styles.sectionTitle}>
-            <span className={styles.sectionNum}>— ii —</span>
-            Собранные луки
-          </h3>
-          <span className={styles.sectionCount}>
-            {looks.length} {looks.length === 1 ? 'образ' : looks.length < 5 ? 'образа' : 'образов'}
-          </span>
-        </div>
+      <div className={styles.columns}>
+        {/* Подбор образа: сезон × ситуация */}
+        <section className={styles.picker} aria-label="Подбор образа">
+          <SegmentedControl
+            options={SEASONS.map((s) => ({ value: s.value, label: s.label }))}
+            value={season}
+            onChange={(v) => {
+              setSeason(v)
+              setVariant(0)
+            }}
+            ariaLabel="Сезон"
+          />
 
-        {looks.length === 0 ? (
-          <div className={styles.emptyLooks}>
-            <p className={styles.emptyText}>
-              Когда добавишь хотя бы 3 вещи — мы соберём для тебя первые луки
-            </p>
-            <p className={styles.emptyHint}>
-              сейчас у тебя: <b>{items.length}</b> {items.length === 1 ? 'вещь' : 'вещи'}
-            </p>
+          <div className={styles.situations} role="radiogroup" aria-label="Ситуация">
+            {SITUATIONS.map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                role="radio"
+                aria-checked={situation === s.value}
+                className={situation === s.value ? `${styles.situation} ${styles.situationOn}` : styles.situation}
+                onClick={() => {
+                  setSituation(s.value)
+                  setVariant(0)
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={s.icon} />
+                </svg>
+                {s.label}
+              </button>
+            ))}
           </div>
-        ) : (
-          <div className={styles.looksCarousel}>
-            {/* Главный лук */}
-            {featuredLook && (
-              <div className={styles.lookMain}>
-                <div className={styles.lookMainGrid}>
-                  <div className={styles.lookMainHero}>
-                    {featuredLook.cover ? (
-                      <img src={featuredLook.cover} alt={featuredLook.name} />
-                    ) : (
-                      <div className={styles.lookMainPlaceholder} />
-                    )}
-                    <span className={styles.lookMainTag}>— главное —</span>
-                  </div>
-                  <div className={styles.lookMainPieces}>
-                    {featuredLook.itemIds.slice(0, 2).map((id, i) => {
-                      const item = items.find(it => it.id === id)
-                      if (!item) return <div key={i} className={styles.lookPiecePlaceholder} />
-                      return (
-                        <div key={id} className={styles.lookPiece}>
-                          <img src={item.photo} alt={item.title} />
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-                <div className={styles.lookMeta}>
-                  <p className={styles.lookNum}>— look 01 · {featuredLook.name.toLowerCase()} —</p>
-                  <h4 className={styles.lookName}>{featuredLook.name}</h4>
-                  {featuredLook.description && (
-                    <p className={styles.lookDesc}>{featuredLook.description}</p>
-                  )}
-                </div>
+
+          <article className={styles.lookCard}>
+            <div className={styles.lookHead}>
+              <h2 className={styles.lookTitle}>{lookName}</h2>
+              <p className={styles.lookTip}>
+                {situationInfo.tip}. Сезон: {seasonInfo.tip}.
+              </p>
+            </div>
+
+            {lookItems.length >= 2 ? (
+              <div className={styles.lookItems}>
+                {lookItems.map((item) => (
+                  <button key={item.id} type="button" className={styles.lookItem} onClick={() => setSelectedItem(item)}>
+                    <span className={styles.lookPhoto} style={{ background: `${item.colour}1f` }}>
+                      <img src={item.photo} alt="" />
+                    </span>
+                    <span className={styles.lookItemName}>{item.title}</span>
+                  </button>
+                ))}
               </div>
+            ) : (
+              <p className={styles.lookEmpty}>
+                Добавь хотя бы верх и низ или платье, и здесь появится образ из твоих вещей.
+              </p>
             )}
 
-            {/* Маленькие луки */}
-            {restLooks.map((look, i) => (
-              <div key={look.id} className={styles.lookSmall}>
-                <div className={styles.lookSmallGrid}>
-                  {look.itemIds.slice(0, 4).map(id => {
-                    const item = items.find(it => it.id === id)
-                    return (
-                      <div key={id} className={styles.lookSmallPiece}>
-                        {item && <img src={item.photo} alt={item.title} />}
-                      </div>
-                    )
-                  })}
-                </div>
-                <h4 className={styles.lookSmallName}>{look.name}</h4>
-                <span className={styles.lookSmallMeta}>
-                  — look 0{i + 2} · {look.itemIds.length} вещей —
-                </span>
-              </div>
-            ))}
-
-            {/* Добавление лука */}
-            <button className={styles.addLook}>
-              <span className={styles.addPlus}>+</span>
-              <span className={styles.addText}>
-                — собрать <br />новый лук —
-              </span>
+            <div className={styles.lookActions}>
+              {lookItems.length >= 2 ? (
+                <>
+                  <Button onClick={handleSaveLook} className={styles.grow}>
+                    Сохранить образ
+                  </Button>
+                  <IconButton label="Другой вариант" icon={<span className={styles.shuffle}>↻</span>} tone="surface" onClick={() => setVariant((v) => v + 1)} />
+                </>
+              ) : (
+                <Button onClick={() => setIsAddOpen(true)} className={styles.grow}>
+                  Добавить вещь
+                </Button>
+              )}
+            </div>
+            <button type="button" className={styles.askLink} onClick={onAskAssistant}>
+              <SparkleIcon size={16} /> Спросить ИИ-стилиста про этот повод
             </button>
+            {savedNote && (
+              <p className={styles.toast} role="status">
+                {savedNote}
+              </p>
+            )}
+          </article>
+        </section>
+
+        {/* Все вещи */}
+        <section className={styles.collection} aria-label="Все вещи">
+          <div className={styles.sectionHead}>
+            <h2 className={styles.sectionTitle}>
+              Весь гардероб <span>{items.length} {plural(items.length, 'вещь', 'вещи', 'вещей')}</span>
+            </h2>
+            <Button onClick={() => setIsAddOpen(true)} iconRight={<PlusIcon size={16} />}>
+              Добавить
+            </Button>
           </div>
-        )}
-      </section>
 
-      {/* === МОДАЛКА ДОБАВЛЕНИЯ === */}
-      {isAddOpen && (
-        <AddItemModal
-          onClose={() => setIsAddOpen(false)}
-          onSave={handleSaveItem}
-        />
-      )}
+          {categoriesInUse.length > 1 && (
+            <div className={styles.filters} role="radiogroup" aria-label="Категория">
+              {(['all', ...categoriesInUse] as Filter[]).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  role="radio"
+                  aria-checked={filter === f}
+                  className={filter === f ? `${styles.filter} ${styles.filterOn}` : styles.filter}
+                  onClick={() => setFilter(f)}
+                >
+                  {f === 'all' ? 'все' : categoryLabels[f]}
+                </button>
+              ))}
+            </div>
+          )}
 
-      {/* === МОДАЛКА ПРОСМОТРА ВЕЩИ === */}
-      {selectedItem && (
-        <ItemDetailModal
-          item={selectedItem}
-          onClose={() => setSelectedItem(null)}
-          onDelete={handleDeleteItem}
-        />
-      )}
+          {items.length === 0 ? (
+            <button type="button" className={styles.emptyCard} onClick={() => setIsAddOpen(true)}>
+              <span className={styles.emptyIcon}>
+                <PlusIcon size={22} />
+              </span>
+              <b>Добавь первую вещь</b>
+              <small>Сфотографируй её на ровном фоне, остальное сделаем сами</small>
+            </button>
+          ) : (
+            <div className={styles.grid}>
+              {filteredItems.map((item) => (
+                <button key={item.id} type="button" className={styles.tile} onClick={() => setSelectedItem(item)}>
+                  <span className={styles.tilePhoto} style={{ background: `${item.colour}1f` }}>
+                    <img src={item.photo} alt="" />
+                    {item.isRecommendation && <span className={styles.tileTag}>рекомендация</span>}
+                  </span>
+                  <span className={styles.tileName}>{item.title}</span>
+                  <span className={styles.tileMeta}>{categoryLabelsSingular[item.category]}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {looks.length > 0 && (
+            <>
+              <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>
+                  Сохранённые образы <span>{looks.length}</span>
+                </h2>
+              </div>
+              <div className={styles.looks}>
+                {looks.map((look) => (
+                  <article key={look.id} className={styles.savedLook}>
+                    <div className={styles.savedThumbs}>
+                      {look.itemIds.slice(0, 4).map((id) => {
+                        const item = items.find((it) => it.id === id)
+                        return <span key={id} className={styles.savedThumb}>{item && <img src={item.photo} alt="" />}</span>
+                      })}
+                    </div>
+                    <div className={styles.savedInfo}>
+                      <b>{look.name}</b>
+                      <small>
+                        {look.itemIds.length} {plural(look.itemIds.length, 'вещь', 'вещи', 'вещей')}
+                      </small>
+                    </div>
+                    <IconButton label={`Удалить образ ${look.name}`} icon={<CloseIcon size={16} />} tone="surface" onClick={() => handleDeleteLook(look.id)} />
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+
+      {isAddOpen && <AddItemModal onClose={() => setIsAddOpen(false)} onSave={handleSaveItem} />}
+
+      {selectedItem && <ItemSheet item={selectedItem} onClose={() => setSelectedItem(null)} onDelete={handleDeleteItem} />}
     </div>
   )
 }
 
-// Утилита для разных размеров плиток (мозаика)
-const getTileSize = (i: number): string => {
-  const pattern = ['', styles.itemTileTall, '', styles.itemTileWide, '', '', styles.itemTileTall, '', '']
-  return pattern[i % pattern.length] || ''
-}
+// Карточка вещи: нижний лист на телефоне, окно на компьютере
+const ItemSheet: React.FC<{ item: WardrobeItem; onClose: () => void; onDelete: (id: string) => void }> = ({ item, onClose, onDelete }) => {
+  const [confirming, setConfirming] = useState(false)
 
-// === МОДАЛКА ПРОСМОТРА ВЕЩИ ===
-const ItemDetailModal: React.FC<{
-  item: WardrobeItem
-  onClose: () => void
-  onDelete: (id: string) => void
-}> = ({ item, onClose, onDelete }) => (
-  <div className={styles.detailOverlay} onClick={onClose}>
-    <div className={styles.detailModal} onClick={(e) => e.stopPropagation()}>
-      <button className={styles.detailClose} onClick={onClose}>×</button>
-
-      <div
-        className={styles.detailPhoto}
-        style={{ background: `${item.colour}22` }}
-      >
-        <img src={item.photo} alt={item.title} />
-      </div>
-
-      <div className={styles.detailInfo}>
-        <p className={styles.detailEyebrow}>
-          — {categoryLabels[item.category]} —
-        </p>
-        <h2 className={styles.detailTitle}>{item.title}</h2>
-
-        <div className={styles.detailMeta}>
-          {item.brand && (
-            <div>
-              <span className={styles.detailLabel}>бренд:</span> {item.brand}
-            </div>
-          )}
-          <div>
-            <span className={styles.detailLabel}>цвет:</span>
-            <span
-              className={styles.detailColour}
-              style={{ background: item.colour }}
-            /> {item.colour}
-          </div>
-          {item.notes && (
-            <div>
-              <span className={styles.detailLabel}>заметка:</span> {item.notes}
-            </div>
-          )}
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={item.title} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.sheetPhoto} style={{ background: `${item.colour}22` }}>
+          <img src={item.photo} alt={item.title} />
+          <IconButton label="Закрыть" icon={<CloseIcon />} onClick={onClose} className={styles.sheetClose} />
         </div>
-
-        <button
-          className={styles.detailDelete}
-          onClick={() => onDelete(item.id)}
-        >
-          удалить из гардероба
-        </button>
+        <div className={styles.sheetBody}>
+          <p className={styles.eyebrow}>{categoryLabelsSingular[item.category]}</p>
+          <h2 className={styles.sheetTitle}>{item.title}</h2>
+          <dl className={styles.meta}>
+            {item.brand && (
+              <div>
+                <dt>Бренд</dt>
+                <dd>{item.brand}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Цвет</dt>
+              <dd>
+                <span className={styles.colourDot} style={{ background: item.colour }} /> {item.colour.toUpperCase()}
+              </dd>
+            </div>
+            {item.notes && (
+              <div>
+                <dt>Заметка</dt>
+                <dd>{item.notes}</dd>
+              </div>
+            )}
+          </dl>
+          <button
+            type="button"
+            className={confirming ? `${styles.delete} ${styles.deleteConfirm}` : styles.delete}
+            onClick={() => (confirming ? onDelete(item.id) : setConfirming(true))}
+          >
+            {confirming ? 'Точно удалить? Нажми ещё раз' : 'Удалить из гардероба'}
+          </button>
+        </div>
       </div>
     </div>
-  </div>
-)
+  )
+}
 
 export default WardrobePage

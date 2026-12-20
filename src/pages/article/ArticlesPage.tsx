@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
 import styles from './ArticlesPage.module.scss'
 import type { AuthUser } from '../../widgets/auth/AuthModal'
-import type { Article, ArticleCategory } from '../article/types'
+import type { Article, ArticleCategory } from './types'
 import { fullArticles } from './ArticleData'
+import { CATEGORY_COVERS } from './covers'
 
 interface ArticlesPageProps {
   user: AuthUser | null
@@ -10,189 +11,105 @@ interface ArticlesPageProps {
   onOpenArticle?: (id: string) => void
 }
 
-// === КАТЕГОРИИ ===
-const categories: { id: ArticleCategory | 'all'; label: string }[] = [
-  { id: 'all',     label: 'все' },
-  { id: 'types',   label: 'типажи' },
-  { id: 'trends',  label: 'тренды' },
-  { id: 'brands',  label: 'бренды' },
+type Filter = ArticleCategory | 'all' | 'personal'
+
+const CATEGORIES: { id: ArticleCategory | 'all'; label: string }[] = [
+  { id: 'all', label: 'все' },
+  { id: 'types', label: 'типажи' },
+  { id: 'trends', label: 'тренды' },
+  { id: 'brands', label: 'бренды' },
   { id: 'stories', label: 'истории' },
-  { id: 'tips',    label: 'советы' },
+  { id: 'tips', label: 'советы' },
 ]
 
-// === УТИЛИТЫ ===
-const groupByDay = (articles: Article[]) => {
-  const groups: Record<string, Article[]> = {}
-  articles.forEach(article => {
-    const day = new Date(article.publishedAt).toISOString().split('T')[0]
-    if (!groups[day]) groups[day] = []
-    groups[day].push(article)
-  })
-  return groups
+// В статьях типажи записаны как softDramatic, в результате теста как dramatic-romantic / romantic
+const matchesType = (article: Article, primary?: string, typeName?: string) => {
+  if (!article.forKibbeTypes?.length) return false
+  const nameKey = typeName ? typeName.replace(/\s+(\w)/g, (_, c: string) => c.toUpperCase()).replace(/^\w/, (c) => c.toLowerCase()) : ''
+  return article.forKibbeTypes.some((t) => t === primary || t === nameKey)
 }
 
-const formatDayLabel = (dayStr: string) => {
-  const date = new Date(dayStr)
-  const today = new Date()
-  const yesterday = new Date(Date.now() - 86400000)
+const ArticlesPage: React.FC<ArticlesPageProps> = ({ user, articles = fullArticles, onOpenArticle }) => {
+  const [filter, setFilter] = useState<Filter>('all')
 
-  const isSameDay = (a: Date, b: Date) =>
-    a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()
+  const primary = user?.kibbeResult?.bodyPrimary
+  const typeName = user?.kibbeResult?.bodyTypeName
+  const personal = articles.filter((a) => matchesType(a, primary, typeName))
+  const usedCategories = CATEGORIES.filter((c) => c.id === 'all' || articles.some((a) => a.category === c.id))
 
-  if (isSameDay(date, today)) {
-    return `сегодня · ${date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`
-  }
-  if (isSameDay(date, yesterday)) {
-    return `вчера · ${date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`
-  }
-  return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
-}
-
-
-// === КОМПОНЕНТ ===
-const ArticlesPage: React.FC<ArticlesPageProps> = ({
-  user,
-  articles = fullArticles,
-  onOpenArticle,
-}) => {
-  const [activeFilter, setActiveFilter] = useState<ArticleCategory | 'all' | 'personal'>('all')
-
-  const userKibbeType = user?.kibbeResult?.bodyPrimary
-  const userTypeName = user?.kibbeResult?.bodyTypeName
-
-  const filteredArticles = articles.filter(article => {
-    if (activeFilter === 'all') return true
-    if (activeFilter === 'personal') {
-      return !!(userKibbeType && article.forKibbeTypes?.includes(userKibbeType))
-    }
-    return article.category === activeFilter
+  const filtered = articles.filter((a) => {
+    if (filter === 'all') return true
+    if (filter === 'personal') return personal.includes(a)
+    return a.category === filter
   })
+  const [first, ...rest] = filtered
 
-  const featured = filteredArticles.find(a => a.isFeatured)
-  const restArticles = filteredArticles.filter(a => !a.isFeatured)
-  const groupedArticles = groupByDay(restArticles)
-  const sortedDays = Object.keys(groupedArticles).sort((a, b) => b.localeCompare(a))
-
-  const personalCount = userKibbeType
-    ? articles.filter(a => a.forKibbeTypes?.includes(userKibbeType)).length
-    : 0
-
-  const todayString = new Date().toLocaleDateString('ru-RU', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+  const open = (id: string) => onOpenArticle?.(id)
 
   return (
-    <div className={styles.articlesPage}>
+    <div className={styles.page}>
+      <header className={styles.head}>
+        {typeName && <p className={styles.eyebrow}>подобрано для {typeName}</p>}
+        <h1 className={styles.title}>Статьи</h1>
+      </header>
 
-      {/* === ШАПКА === */}
-      <div className={styles.masthead}>
-        <div className={styles.mastheadEdgeL}>— style code · vol 01 —</div>
-        <h1 className={styles.mastheadTitle}>The Edit</h1>
-        <div className={styles.mastheadEdgeR}>выпуск 14 · 2026</div>
-      </div>
-
-      <div className={styles.issueDate}>
-        — <b>{todayString}</b> · {articles.length} материалов в выпуске —
-      </div>
-
-      {/* === ФИЛЬТРЫ === */}
-      <div className={styles.filters}>
-        {categories.map(cat => (
-          <span
-            key={cat.id}
-            className={`${styles.filter} ${activeFilter === cat.id ? styles.filterActive : ''}`}
-            onClick={() => setActiveFilter(cat.id)}
+      <div className={styles.filters} role="radiogroup" aria-label="Рубрика">
+        {personal.length > 0 && (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={filter === 'personal'}
+            className={filter === 'personal' ? `${styles.filter} ${styles.filterWine}` : `${styles.filter} ${styles.filterPersonal}`}
+            onClick={() => setFilter('personal')}
           >
-            {cat.label}
-          </span>
-        ))}
-
-        {userKibbeType && userTypeName && (
-          <span
-            className={`${styles.filter} ${styles.filterPersonal} ${activeFilter === 'personal' ? styles.filterPersonalActive : ''}`}
-            onClick={() => setActiveFilter('personal')}
-          >
-            — {userTypeName.toLowerCase()} ({personalCount}) —
-          </span>
+            для тебя · {personal.length}
+          </button>
         )}
+        {usedCategories.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="radio"
+            aria-checked={filter === c.id}
+            className={filter === c.id ? `${styles.filter} ${styles.filterOn}` : styles.filter}
+            onClick={() => setFilter(c.id)}
+          >
+            {c.label}
+          </button>
+        ))}
       </div>
 
-      {/* === FEATURED === */}
-      {featured && (
-        <article
-          className={styles.lead}
-          onClick={() => onOpenArticle?.(featured.id)}
-        >
-          <div className={styles.leadContent}>
-            <div className={styles.leadTagline}>
-              <span className={styles.leadBadge}>— главное —</span>
-              <span className={styles.leadCat}>{featured.categoryLabel}</span>
-              <span className={styles.leadTime}>{featured.readTime} мин</span>
-            </div>
-            <h2 className={styles.leadTitle}>{featured.title}</h2>
-            <p className={styles.leadDeck}>{featured.deck}</p>
-            <p className={styles.leadByline}>
-              — <b>{featured.author}</b> · опубликовано сегодня
-            </p>
-          </div>
-          <div
-            className={styles.leadImage}
-            style={featured.imageGradient ? { background: featured.imageGradient } : undefined}
-          />
-        </article>
-      )}
-
-      {/* === ЛЕНТА === */}
-      {restArticles.length > 0 && (
+      {!first ? (
+        <p className={styles.empty}>В этой рубрике пока пусто</p>
+      ) : (
         <>
-          <h3 className={styles.sectionHeading}>— свежие материалы —</h3>
+          <button type="button" className={styles.feature} onClick={() => open(first.id)}>
+            <img src={CATEGORY_COVERS[first.category]} alt="" className={styles.featureImg} />
+            <span className={styles.featureShade} aria-hidden="true" />
+            <span className={styles.featureBody}>
+              <span className={styles.badge}>{first.categoryLabel}</span>
+              <span className={styles.featureTitle}>{first.title}</span>
+              <span className={styles.featureMeta}>
+                {first.author} · {first.readTime} мин
+              </span>
+            </span>
+          </button>
 
-          {sortedDays.map(day => (
-            <React.Fragment key={day}>
-              <div className={styles.dateRow}>
-                — {formatDayLabel(day)} —
-              </div>
-
-              {groupedArticles[day].map(article => {
-                const isPersonal = !!(userKibbeType && article.forKibbeTypes?.includes(userKibbeType))
-                return (
-                  <article
-                    key={article.id}
-                    className={styles.articleRow}
-                    onClick={() => onOpenArticle?.(article.id)}
-                  >
-                    <div
-                      className={styles.articleThumb}
-                      style={article.imageGradient ? { background: article.imageGradient } : undefined}
-                    />
-                    <div className={styles.articleInfo}>
-                      <div className={styles.articleMetaRow}>
-                        {isPersonal && (
-                          <span className={styles.articlePersonal}>— под тебя —</span>
-                        )}
-                        <span className={styles.articleCat}>— {article.categoryLabel} —</span>
-                        <span className={styles.articleTime}>{article.readTime} мин</span>
-                      </div>
-                      <h4 className={styles.articleTitle}>{article.title}</h4>
-                      <p className={styles.articleDeck}>{article.deck}</p>
-                    </div>
-                    <span className={styles.articleArrow}>→</span>
-                  </article>
-                )
-              })}
-            </React.Fragment>
-          ))}
+          <div className={styles.list}>
+            {rest.map((a) => (
+              <button key={a.id} type="button" className={styles.card} onClick={() => open(a.id)}>
+                <img src={CATEGORY_COVERS[a.category]} alt="" className={styles.cardImg} />
+                <span className={styles.cardBody}>
+                  <span className={styles.cardCat}>{a.categoryLabel}</span>
+                  <span className={styles.cardTitle}>{a.title}</span>
+                  <span className={styles.cardMeta}>
+                    {a.author} · {a.readTime} мин
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
         </>
-      )}
-
-      {filteredArticles.length === 0 && (
-        <div className={styles.emptyState}>
-          <p className={styles.emptyTitle}>Материалов в этой категории пока нет</p>
-          <p className={styles.emptyText}>Загляни позже или выбери другой фильтр</p>
-        </div>
       )}
     </div>
   )

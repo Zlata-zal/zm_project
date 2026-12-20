@@ -1,0 +1,310 @@
+@use '../../assets/styles/zm/tokens' as t;
+@use '../../assets/styles/zm/mixins' as zm;
+
+.page {
+  width: 100%;
+  max-width: 720px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: t.$font-text;
+  color: t.$ink;
+  text-align: left;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: t.$radius-pill;
+  background: t.$wine;
+  color: t.$on-wine;
+  box-shadow: t.$shadow-wine;
+}
+
+.title {
+  margin: 0;
+  font: 500 24px/1.1 t.$font-display;
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: t.$muted;
+}
+
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 240px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bubbleUser,
+.bubbleBot {
+  margin: 0;
+  max-width: 86%;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.bubbleUser {
+  align-self: flex-end;
+  border-radius: t.$radius-m t.$radius-m 6px t.$radius-m;
+  background: t.$wine;
+  color: t.$on-wine;
+}
+
+.bubbleBot {
+  @include zm.glass(0);
+  align-self: flex-start;
+  border-radius: t.$radius-m t.$radius-m t.$radius-m 6px;
+  color: t.$aqua-ink;
+}
+
+.botBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.typing {
+  display: flex;
+  gap: 5px;
+  padding: 16px 18px;
+
+  span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: t.$aqua-ink-2;
+    animation: blink 1.2s infinite ease-in-out;
+
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    span {
+      animation: none;
+    }
+  }
+}
+
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.lookCard {
+  align-self: flex-start;
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-l;
+  background: t.$white;
+}
+
+.lookHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font: 500 15px t.$font-display;
+  }
+
+  small {
+    font-size: 13px;
+    color: t.$muted;
+  }
+}
+
+.lookItems {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lookItem {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  padding: 6px;
+  border-radius: t.$radius-s;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+.lookActions,
+.followUps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.primarySmall,
+.ghostSmall {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: t.$radius-pill;
+  font: 600 14px t.$font-text;
+}
+
+.primarySmall {
+  border: none;
+  background: t.$wine;
+  color: t.$on-wine;
+}
+
+.ghostSmall {
+  border: 1px solid t.$line;
+  background: t.$white;
+  color: t.$ink;
+}
+
+.inlineCta {
+  @include zm.focus-ring;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: t.$wine;
+  font: 500 14px t.$font-text;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+// Поле ввода прилипает к низу, над нижним меню
+.composer {
+  position: sticky;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  background: linear-gradient(to top, t.$cloud 75%, rgba(240, 238, 233, 0));
+
+  @media (max-width: 899px) {
+    bottom: calc(var(--zm-tabbar-space) + 4px);
+  }
+}
+
+.prompts {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.prompt {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(47, 86, 88, 0.2);
+  border-radius: t.$radius-pill;
+  background: t.$aqua-tint;
+  color: t.$aqua-ink;
+  font: 500 14px t.$font-text;
+}
+
+.inputRow {
+  @include zm.glass(t.$radius-pill);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: t.$ink;
+  font: 400 16px t.$font-text;
+
+  &::placeholder {
+    color: t.$aqua-ink-2;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.iconBtn,
+.send {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: t.$radius-pill;
+}
+
+.iconBtn {
+  background: rgba(255, 255, 255, 0.7);
+  color: t.$aqua-ink;
+}
+
+.send {
+  background: t.$wine;
+  color: t.$on-wine;
+}
+
+.note {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: t.$muted;
+}

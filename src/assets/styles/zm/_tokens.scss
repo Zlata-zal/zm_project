@@ -1,0 +1,55 @@
+// Дизайн-токены ZM 2027.
+// Основа: Pantone 11-4201 Cloud Dancer (цвет 2026) и Pantone 14-4812 Aqua Splash (цвет 2027),
+// акцент — бордо ZM. Файл ничего не выводит в CSS: только переменные для @use.
+
+// Основа
+$cloud: #f0eee9;
+$surface: #faf9f6;
+$white: #ffffff;
+$line: #e2ded6;
+$line-strong: #d6d1c7;
+$tab-track: #e7e4dc;
+
+// Текст
+$ink: #201a1c;
+$ink-2: #4a4346;
+$muted: #6a6264;
+$placeholder: #8a8285;
+$disabled: #a69fa1;
+
+// Аква
+$aqua-pantone: #85ced1;
+$aqua: #a9dee1;
+$aqua-tint: #e4f4f4;
+$aqua-ink: #12393b;
+$aqua-ink-2: #2f5658;
+
+// Бордо
+$wine: #6e1a2d;
+$wine-deep: #4a0f1d;
+$wine-soft: #9b3a50;
+$wine-line: #b5737f;
+$blush: #f2e3e5;
+$on-wine: #f0eee9;
+$on-wine-muted: #e9c9cf;
+
+// Шрифты
+$font-display: 'Unbounded', 'Onest', system-ui, sans-serif;
+$font-text: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+// Скругления
+$radius-s: 14px;
+$radius-m: 20px;
+$radius-l: 28px;
+$radius-xl: 32px;
+$radius-pill: 999px;
+
+// Стекло
+$glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(169, 222, 225, 0.72));
+$glass-border: rgba(255, 255, 255, 0.85);
+$glass-shadow: 0 8px 24px rgba(47, 116, 120, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+$glass-blur: blur(20px) saturate(160%);
+
+// Тени
+$shadow-wine: 0 8px 20px rgba(110, 26, 45, 0.28);
+$shadow-soft: 0 4px 14px rgba(47, 116, 120, 0.12);

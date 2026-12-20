@@ -1,0 +1,90 @@
+@use '../../../assets/styles/zm/tokens' as t;
+@use '../../../assets/styles/zm/mixins' as zm;
+
+// Плавающее голубое стекло внизу экрана. Странице нужен отступ снизу: var(--zm-tabbar-space).
+.bar {
+  @include zm.glass(t.$radius-pill);
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  max-width: 480px;
+  height: 68px;
+  margin: 0 auto;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 10px 30px rgba(47, 116, 120, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.mobileOnly {
+  @media (min-width: 900px) {
+    display: none;
+  }
+}
+
+.tab {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: t.$radius-pill;
+  background: transparent;
+  color: t.$ink;
+  font-family: t.$font-text;
+}
+
+.active {
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.9);
+  color: t.$wine;
+  box-shadow: 0 2px 8px rgba(47, 116, 120, 0.12);
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ai {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: none;
+  border-radius: t.$radius-pill;
+  background: t.$wine;
+  color: t.$on-wine;
+  box-shadow: 0 6px 16px rgba(110, 26, 45, 0.35);
+}
+
+// Узкие телефоны (iPhone SE и подобные): у активной вкладки остаётся только иконка, иначе меню не влезает
+@media (max-width: 359px) {
+  .bar {
+    left: 10px;
+    right: 10px;
+    padding: 0 6px;
+  }
+
+  .active {
+    padding: 0;
+    min-width: 48px;
+  }
+
+  .label {
+    display: none;
+  }
+}

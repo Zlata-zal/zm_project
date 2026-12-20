@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import styles from './AddItemModal.module.scss'
 import type { WardrobeCategory, WardrobeItem } from './types'
-import { categoryLabels } from './types'
+import { categoryLabelsSingular } from './types'
+import { Button, CameraIcon, CloseIcon, IconButton } from '../../shared/ui'
 import { removeImageBackground, blobToBase64, compressImage, extractDominantColour } from '../wardrobe/imageProcessing'
 
 interface AddItemModalProps {
@@ -83,105 +84,93 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ onClose, onSave }) => {
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+      <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="add-item-title" onClick={(e) => e.stopPropagation()}>
+        <div className={styles.handle} aria-hidden="true" />
+        <div className={styles.head}>
+          <h2 id="add-item-title" className={styles.title}>Новая вещь</h2>
+          <IconButton label="Закрыть" icon={<CloseIcon />} tone="surface" onClick={onClose} />
+        </div>
 
-        <button className={styles.closeBtn} onClick={onClose}>×</button>
-
-        <p className={styles.eyebrow}>— добавить вещь в гардероб —</p>
-        <h2 className={styles.title}>Новая вещь</h2>
-
-        {/* === ЗОНА ФОТО === */}
         <div className={styles.photoZone}>
           {processing ? (
-            // Обработка
-            <div className={styles.processing}>
+            <div className={styles.processing} role="status">
               <div className={styles.spinner} />
-              <p className={styles.processingText}>— обрабатываем фото —</p>
-              <p className={styles.processingMeta}>
-                убираем фон · {progress}%
-              </p>
+              <p className={styles.processingText}>Убираем фон</p>
+              <div className={styles.progressTrack}>
+                <span className={styles.progressFill} style={{ width: `${progress}%` }} />
+              </div>
+              <p className={styles.processingMeta}>{progress}%</p>
             </div>
           ) : photo ? (
-            // Готовое превью
             <div className={styles.preview}>
-              <img src={photo} alt="" />
-              <button
-                className={styles.previewClose}
-                onClick={() => setPhoto(null)}
-              >
-                переснять
+              <img src={photo} alt="Фото вещи без фона" />
+              <button type="button" className={styles.previewRetake} onClick={() => setPhoto(null)}>
+                Переснять
               </button>
             </div>
           ) : (
-            // Загрузка
-            <label className={styles.uploadLabel}>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileSelect}
-                className={styles.fileInput}
-              />
-              <span className={styles.uploadIcon}>+</span>
-              <p className={styles.uploadText}>
-                <b>загрузить фото</b>
-                <br />
-                или сфотографировать
-              </p>
-              <span className={styles.uploadMeta}>— фон уберём автоматически —</span>
+            <label className={styles.upload}>
+              <input type="file" accept="image/*" onChange={handleFileSelect} className={styles.fileInput} />
+              <span className={styles.uploadIcon}>
+                <CameraIcon size={24} />
+              </span>
+              <span className={styles.uploadText}>
+                <b>Загрузить или сфотографировать</b>
+                <small>Фон уберём автоматически</small>
+              </span>
             </label>
           )}
         </div>
 
         {!processing && (
           <>
-            {/* Подсказки по фото */}
             {!photo && (
-              <div className={styles.tips}>
-                <p className={styles.tipsTitle}>— как лучше сфотографировать —</p>
-                <ul className={styles.tipsList}>
-                  <li>положи вещь на однотонную поверхность</li>
-                  <li>используй дневной свет</li>
-                  <li>фотографируй прямо сверху</li>
-                </ul>
-              </div>
+              <ul className={styles.tips}>
+                <li>однотонная поверхность</li>
+                <li>дневной свет</li>
+                <li>снимай прямо сверху</li>
+              </ul>
             )}
 
-            {/* НАЗВАНИЕ */}
-            <div className={styles.field}>
-              <label className={styles.fieldLabel}>— название —</label>
+            <label className={styles.field}>
+              <span className={styles.label}>Название</span>
               <input
                 type="text"
-                className={`${styles.fieldInput} ${title ? styles.fieldInputFilled : ''}`}
+                className={styles.input}
                 placeholder="Шёлковое платье миди"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
-            </div>
+            </label>
 
-            {/* КАТЕГОРИЯ */}
             <div className={styles.field}>
-              <label className={styles.fieldLabel}>— категория —</label>
-              <div className={styles.categoriesGrid}>
-                {(Object.keys(categoryLabels) as WardrobeCategory[]).map((cat) => (
-                  <span
+              <span className={styles.label}>Категория</span>
+              <div className={styles.chips} role="radiogroup" aria-label="Категория">
+                {(Object.keys(categoryLabelsSingular) as WardrobeCategory[]).map((cat) => (
+                  <button
                     key={cat}
-                    className={`${styles.catChip} ${category === cat ? styles.catChipActive : ''}`}
+                    type="button"
+                    role="radio"
+                    aria-checked={category === cat}
+                    className={category === cat ? `${styles.chip} ${styles.chipOn}` : styles.chip}
                     onClick={() => setCategory(cat)}
                   >
-                    {categoryLabels[cat]}
-                  </span>
+                    {categoryLabelsSingular[cat]}
+                  </button>
                 ))}
               </div>
             </div>
 
-            {/* ЦВЕТ */}
             <div className={styles.field}>
-              <label className={styles.fieldLabel}>— основной цвет —</label>
-              <div className={styles.colourRow}>
+              <span className={styles.label}>Основной цвет</span>
+              <div className={styles.colours}>
                 {COLOUR_PRESETS.map((c) => (
                   <button
                     key={c}
-                    className={`${styles.colourSwatch} ${colour === c ? styles.colourSwatchActive : ''}`}
+                    type="button"
+                    aria-label={`Цвет ${c}`}
+                    aria-pressed={colour === c}
+                    className={colour === c ? `${styles.swatch} ${styles.swatchOn}` : styles.swatch}
                     style={{ background: c }}
                     onClick={() => setColour(c)}
                   />
@@ -189,41 +178,24 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ onClose, onSave }) => {
               </div>
             </div>
 
-            {/* БРЕНД + ЗАМЕТКА */}
-            <div className={styles.fieldRow}>
-              <div className={styles.field}>
-                <label className={styles.fieldLabel}>— бренд —</label>
-                <input
-                  type="text"
-                  className={`${styles.fieldInput} ${brand ? styles.fieldInputFilled : ''}`}
-                  placeholder="Sandro, COS..."
-                  value={brand}
-                  onChange={(e) => setBrand(e.target.value)}
-                />
-              </div>
-
-              <div className={styles.field}>
-                <label className={styles.fieldLabel}>— заметка —</label>
-                <input
-                  type="text"
-                  className={`${styles.fieldInput} ${notes ? styles.fieldInputFilled : ''}`}
-                  placeholder="любимое..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </div>
+            <div className={styles.row}>
+              <label className={styles.field}>
+                <span className={styles.label}>Бренд</span>
+                <input type="text" className={styles.input} placeholder="Sandro, COS…" value={brand} onChange={(e) => setBrand(e.target.value)} />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.label}>Заметка</span>
+                <input type="text" className={styles.input} placeholder="Любимое…" value={notes} onChange={(e) => setNotes(e.target.value)} />
+              </label>
             </div>
 
-            {/* КНОПКИ */}
             <div className={styles.actions}>
-              <button className={styles.btnCancel} onClick={onClose}>отмена</button>
-              <button
-                className={styles.btnSave}
-                onClick={handleSave}
-                disabled={!photo || !title.trim()}
-              >
-                сохранить →
-              </button>
+              <Button variant="glass" onClick={onClose}>
+                Отмена
+              </Button>
+              <Button onClick={handleSave} disabled={!photo || !title.trim()} className={styles.save}>
+                Сохранить
+              </Button>
             </div>
           </>
         )}

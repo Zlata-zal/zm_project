@@ -1,482 +1,324 @@
-@use '../../assets/styles/variables' as *;
+@use '../../assets/styles/zm/tokens' as t;
+@use '../../assets/styles/zm/mixins' as zm;
 
-$grey-text-primary: #383d41;
-$grey-text-secondary: #555e63;
-$grey-text-tertiary: #8e979e;
-$grey-border: rgba(56, 61, 65, 0.18);
-
+// Нижний лист на телефоне, окно по центру на компьютере
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(46, 10, 11, 0.55);
-  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(32, 26, 28, 0.38);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+
+  @media (min-width: 700px) {
+    align-items: center;
+    padding: 24px;
+  }
+}
+
+.sheet > * {
+  flex-shrink: 0; // лист прокручивается целиком, блоки внутри не сжимаются
+}
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: t.$radius-xl t.$radius-xl 0 0;
+  background: t.$cloud;
+  font-family: t.$font-text;
+  color: t.$ink;
+
+  @media (min-width: 700px) {
+    padding: 20px 24px 24px;
+    border-radius: t.$radius-xl;
+  }
+}
+
+.handle {
+  align-self: center;
+  width: 40px;
+  height: 5px;
+  border-radius: t.$radius-pill;
+  background: t.$line-strong;
+
+  @media (min-width: 700px) {
+    display: none;
+  }
+}
+
+.head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 20px;
-  animation: fadeIn 0.2s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.modal {
-  width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: #f5f1e8;
-  border-radius: 6px;
-  padding: 28px 32px 24px;
-  box-shadow: 0 20px 60px rgba(46, 10, 11, 0.3);
-  position: relative;
-  font-family: 'Zerno', sans-serif;
-  animation: slideUp 0.25s ease;
-
-  // Скроллбар
-  scrollbar-width: thin;
-  &::-webkit-scrollbar { width: 5px; }
-  &::-webkit-scrollbar-thumb {
-    background: rgba($color-primary, 0.2);
-    border-radius: 3px;
-  }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.closeBtn {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  width: 30px;
-  height: 30px;
-  background: transparent;
-  border: none;
-  font-size: 22px;
-  color: $grey-text-secondary;
-  cursor: pointer;
-  border-radius: 50%;
-  transition: all 0.2s;
-
-  &:hover {
-    background: rgba($color-primary, 0.08);
-    color: $color-primary;
-  }
-}
-
-.eyebrow {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-style: italic;
-  font-size: 10px;
-  color: $color-primary;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  margin: 0 0 6px;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .title {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 24px;
-  color: $grey-text-primary;
-  font-weight: 500;
-  font-style: italic;
-  margin: 0 0 22px;
-  padding-bottom: 16px;
-  border-bottom: 0.5px solid $grey-border;
+  margin: 0;
+  font: 500 22px t.$font-display;
 }
-
 
 .photoZone {
-  aspect-ratio: 4 / 3;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.5);
-  margin-bottom: 18px;
   overflow: hidden;
-  position: relative;
+  border-radius: t.$radius-l;
+  background: t.$aqua-tint;
 }
 
-.uploadLabel {
-  width: 100%;
-  height: 100%;
+.upload {
+  @include zm.pressable;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  gap: 10px;
-  cursor: pointer;
-  border: 1px dashed rgba($color-primary, 0.4);
-  border-radius: 4px;
-  transition: all 0.2s;
+  gap: 12px;
+  min-height: 180px;
+  padding: 20px;
+  border: 2px dashed rgba(47, 86, 88, 0.3);
+  border-radius: t.$radius-l;
+  text-align: center;
+  color: t.$aqua-ink;
 
-  &:hover {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: $color-primary;
+  &:focus-within {
+    outline: 3px solid t.$aqua;
+    outline-offset: 2px;
   }
 }
 
 .fileInput {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
 .uploadIcon {
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 42px;
-  color: $color-primary;
-  line-height: 0.8;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: t.$radius-pill;
+  background: t.$wine;
+  color: t.$on-wine;
+  box-shadow: t.$shadow-wine;
 }
 
 .uploadText {
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 13px;
-  color: $grey-text-secondary;
-  text-align: center;
-  line-height: 1.4;
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 
   b {
-    color: $color-primary;
-    font-weight: 500;
-    font-style: normal;
+    font: 500 15px t.$font-display;
+  }
+
+  small {
+    font-size: 13px;
+    color: t.$aqua-ink-2;
   }
 }
 
-.uploadMeta {
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 10px;
-  color: $grey-text-tertiary;
-  letter-spacing: 0.1em;
-  margin-top: 4px;
-}
-
-
 .processing {
-  width: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 10px;
+  min-height: 180px;
   justify-content: center;
-  gap: 14px;
+  padding: 20px;
 }
 
 .spinner {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(110, 26, 45, 0.18);
+  border-top-color: t.$wine;
   border-radius: 50%;
-  border: 2px solid rgba($color-primary, 0.15);
-  border-top-color: $color-primary;
   animation: spin 0.9s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 3s;
+  }
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .processingText {
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 13px;
-  color: $color-primary;
   margin: 0;
-  letter-spacing: 0.1em;
+  font: 500 15px t.$font-display;
+  color: t.$aqua-ink;
+}
+
+.progressTrack {
+  width: 70%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: t.$radius-pill;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  background: t.$wine;
+  transition: width 0.2s ease;
 }
 
 .processingMeta {
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 11px;
-  color: $grey-text-tertiary;
   margin: 0;
-  letter-spacing: 0.05em;
+  font-size: 13px;
+  color: t.$aqua-ink-2;
 }
 
-
 .preview {
-  width: 100%;
-  height: 100%;
   position: relative;
-  background:
-    linear-gradient(45deg, #f0eada 25%, transparent 25%),
-    linear-gradient(-45deg, #f0eada 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #f0eada 75%),
-    linear-gradient(-45deg, transparent 75%, #f0eada 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  padding: 16px;
 
   img {
     max-width: 100%;
-    max-height: 100%;
+    max-height: 260px;
     object-fit: contain;
   }
 }
 
-.previewClose {
+.previewRetake {
+  @include zm.glass-light;
+  @include zm.pressable;
+  @include zm.focus-ring;
   position: absolute;
-  bottom: 8px;
-  right: 8px;
-  padding: 6px 14px;
-  background: rgba(255, 255, 255, 0.95);
-  border: 0.5px solid rgba($color-primary, 0.3);
-  border-radius: 50px;
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 10px;
-  color: $color-primary;
-  cursor: pointer;
-  letter-spacing: 0.15em;
-  transition: all 0.2s;
-
-  &:hover {
-    background: #ffffff;
-    border-color: $color-primary;
-  }
+  right: 12px;
+  bottom: 12px;
+  min-height: 40px;
+  padding: 0 14px;
+  color: t.$ink;
+  font: 500 14px t.$font-text;
 }
 
-// === ПОДСКАЗКИ ===
 .tips {
-  background: rgba($color-primary, 0.05);
-  border-left: 2px solid $color-primary;
-  padding: 12px 14px;
-  margin-bottom: 18px;
-  border-radius: 0 4px 4px 0;
-}
-
-.tipsTitle {
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 9px;
-  color: $color-primary;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  margin: 0 0 8px;
-}
-
-.tipsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 
   li {
-    font-family: 'Zerno', serif;
-    font-style: italic;
-    font-size: 11px;
-    color: $grey-text-secondary;
-    line-height: 1.5;
-    padding-left: 12px;
-    position: relative;
-
-    &::before {
-      content: '·';
-      position: absolute;
-      left: 2px;
-      color: $color-primary;
-    }
+    padding: 6px 12px;
+    border-radius: t.$radius-pill;
+    background: t.$surface;
+    border: 1px solid t.$line;
+    font-size: 13px;
+    color: t.$ink-2;
   }
 }
-
 
 .field {
-  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
-.fieldRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.fieldLabel {
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 10px;
-  color: $color-primary;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 6px;
-}
-
-.fieldInput {
-  width: 100%;
-  padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.65);
-  border: 0.5px solid rgba($color-primary, 0.15);
-  border-radius: 4px;
-  font-family: 'Zerno', serif;
+.label {
+  padding-left: 4px;
   font-size: 13px;
-  color: $grey-text-primary;
-  outline: none;
-  box-sizing: border-box;
-  transition: all 0.2s;
+  font-weight: 600;
+  color: t.$ink-2;
+}
+
+.input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-m;
+  background: t.$white;
+  color: t.$ink;
+  font: 400 16px t.$font-text;
 
   &::placeholder {
-    color: rgba($grey-text-tertiary, 0.7);
-    font-style: italic;
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: rgba($color-primary, 0.3);
+    color: t.$placeholder;
   }
 
   &:focus {
-    background: #ffffff;
-    border-color: $color-primary;
+    outline: none;
+    border-color: t.$aqua-pantone;
+    box-shadow: 0 0 0 3px rgba(169, 222, 225, 0.6);
   }
 }
 
-.fieldInputFilled {
-  background: #ffffff;
-  border-color: rgba($color-primary, 0.3);
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
 }
 
-
-.categoriesGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.chips {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
-.catChip {
-  padding: 9px 10px;
-  background: rgba(255, 255, 255, 0.5);
-  border: 0.5px solid rgba(56, 61, 65, 0.2);
-  border-radius: 4px;
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 11px;
-  color: $grey-text-secondary;
-  text-align: center;
-  cursor: pointer;
-  letter-spacing: 0.05em;
-  transition: all 0.2s;
-  user-select: none;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: rgba($color-primary, 0.3);
-  }
+.chip {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-pill;
+  background: t.$white;
+  color: t.$ink;
+  font: 500 14px t.$font-text;
 }
 
-.catChipActive {
-  background: $color-primary !important;
-  color: $white-blue !important;
-  border-color: $color-primary !important;
-  font-weight: 500;
+.chipOn {
+  border-color: t.$wine;
+  background: t.$wine;
+  color: t.$on-wine;
 }
 
-
-.colourRow {
-  display: flex;
+.colours {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
 }
 
-.colourSwatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 0.5px solid rgba(56, 61, 65, 0.2);
-  cursor: pointer;
-  padding: 0;
-  transition: all 0.15s;
-
-  &:hover {
-    transform: scale(1.15);
-  }
+.swatch {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  aspect-ratio: 1;
+  min-height: 32px;
+  border: 2px solid t.$white;
+  border-radius: t.$radius-pill;
+  box-shadow: 0 0 0 1px t.$line;
 }
 
-.colourSwatchActive {
-  border: 2px solid $color-primary;
-  transform: scale(1.1);
-  box-shadow: 0 2px 8px rgba($color-primary, 0.3);
+.swatchOn {
+  box-shadow: 0 0 0 2px t.$wine;
 }
 
-// === КНОПКИ ===
 .actions {
   display: flex;
   gap: 10px;
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 0.5px solid $grey-border;
+  margin-top: 4px;
 }
 
-.btnCancel {
+.save {
   flex: 1;
-  padding: 12px 0;
-  background: transparent;
-  border: 0.5px solid rgba($color-primary, 0.3);
-  border-radius: 4px;
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 11px;
-  color: $color-primary;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s;
-
-  &:hover {
-    background: rgba($color-primary, 0.05);
-  }
-}
-
-.btnSave {
-  flex: 2;
-  padding: 12px 0;
-  background: $color-primary;
-  color: $white-blue;
-  border: none;
-  border-radius: 4px;
-  font-family: 'Zerno', serif;
-  font-style: italic;
-  font-size: 11px;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba($color-primary, 0.25);
-
-  &:hover:not(:disabled) {
-    box-shadow: 0 8px 18px rgba($color-primary, 0.35);
-    transform: translateY(-1px);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    box-shadow: none;
-  }
-}
-
-
-@media (max-width: 600px) {
-  .modal {
-    padding: 22px 20px 18px;
-    max-height: 95vh;
-  }
-
-  .fieldRow {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .categoriesGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }

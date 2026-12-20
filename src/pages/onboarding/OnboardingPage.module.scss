@@ -1,0 +1,162 @@
+@use '../../assets/styles/zm/tokens' as t;
+@use '../../assets/styles/zm/mixins' as zm;
+
+.screen {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: t.$cloud;
+  font-family: t.$font-text;
+  color: t.$ink;
+
+  @media (min-width: 900px) {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+.photoWrap {
+  position: relative;
+  flex: 1 1 58vh;
+  min-height: 52vh;
+  overflow: hidden;
+  background: t.$aqua-tint;
+
+  @media (min-width: 900px) {
+    flex: 1 1 50%;
+    min-height: 100vh;
+  }
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.photoOn {
+  opacity: 1;
+}
+
+.topRow {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: t.$radius-s;
+  background: t.$wine;
+  color: t.$on-wine;
+  font: 600 14px t.$font-display;
+}
+
+.skip {
+  @include zm.glass-light;
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 40px;
+  padding: 0 16px;
+  color: t.$ink;
+  font: 500 14px t.$font-text;
+}
+
+.sheet {
+  position: relative;
+  margin-top: -28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: t.$radius-xl t.$radius-xl 0 0;
+  background: t.$cloud;
+
+  @media (min-width: 900px) {
+    flex: 1 1 50%;
+    margin-top: 0;
+    justify-content: center;
+    padding: 64px;
+    border-radius: 0;
+  }
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: t.$radius-pill;
+  background: t.$line-strong;
+  transition: width 0.2s ease;
+}
+
+.dotOn {
+  width: 24px;
+  background: t.$wine;
+}
+
+.counter {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$muted;
+}
+
+.title {
+  margin: 0;
+  font: 500 30px/1.1 t.$font-display;
+  letter-spacing: -0.02em;
+
+  @media (min-width: 900px) {
+    font-size: 44px;
+  }
+}
+
+.text {
+  margin: 0;
+  max-width: 440px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: t.$ink-2;
+}
+
+.actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 440px;
+}
+
+.login {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 48px;
+  border: none;
+  border-radius: t.$radius-pill;
+  background: transparent;
+  color: t.$wine;
+  font: 600 15px t.$font-text;
+}

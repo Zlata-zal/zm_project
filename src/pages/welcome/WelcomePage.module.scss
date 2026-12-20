@@ -1,0 +1,267 @@
+@use '../../assets/styles/zm/tokens' as t;
+@use '../../assets/styles/zm/mixins' as zm;
+
+.page {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: t.$font-text;
+  color: t.$ink;
+  text-align: left;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  @media (min-width: 900px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+  }
+}
+
+.photoWrap {
+  position: relative;
+  height: 60vh;
+  min-height: 380px;
+  max-height: 620px;
+  overflow: hidden;
+  border-radius: t.$radius-xl;
+  background: t.$aqua-tint;
+
+  // На телефоне фото во всю ширину, от края до края
+  @media (max-width: 899px) {
+    margin: calc(-16px - env(safe-area-inset-top, 0px)) -16px 0;
+    border-radius: 0 0 t.$radius-xl t.$radius-xl;
+  }
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+.topRow {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  // На компьютере логотип и «Войти» уже в шапке
+  @media (min-width: 900px) {
+    display: none;
+  }
+}
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: t.$radius-s;
+  background: t.$wine;
+  color: t.$on-wine;
+  font: 600 14px t.$font-display;
+}
+
+.loginPill {
+  @include zm.glass-light;
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 40px;
+  padding: 0 18px;
+  color: t.$ink;
+  font: 600 14px t.$font-text;
+}
+
+.photoChips {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  @media (max-width: 899px) {
+    margin-top: -28px;
+    padding: 24px 4px 0;
+    border-radius: t.$radius-xl t.$radius-xl 0 0;
+    background: t.$cloud;
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$wine;
+}
+
+.title {
+  margin: 0;
+  font: 500 32px/1.08 t.$font-display;
+  letter-spacing: -0.02em;
+
+  @media (min-width: 900px) {
+    font-size: 52px;
+  }
+}
+
+.lead {
+  margin: 0;
+  max-width: 460px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: t.$ink-2;
+}
+
+.actions {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 420px;
+}
+
+.secondary {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 48px;
+  border: none;
+  border-radius: t.$radius-pill;
+  background: transparent;
+  color: t.$wine;
+  font: 600 15px t.$font-text;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 2px;
+  align-items: start;
+  padding: 18px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-l;
+  background: t.$surface;
+}
+
+.featureIcon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: t.$radius-s;
+  background: t.$aqua-tint;
+  color: t.$aqua-ink;
+}
+
+.featureTitle {
+  margin: 2px 0 0;
+  font: 500 17px/1.2 t.$font-display;
+}
+
+.featureText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: t.$ink-2;
+}
+
+.links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.linkCard {
+  @include zm.glass(t.$radius-l);
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 76px;
+  padding: 16px 18px;
+  color: t.$aqua-ink;
+  font-family: t.$font-text;
+  text-align: left;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  b {
+    font: 500 16px t.$font-display;
+  }
+
+  small {
+    font-size: 13px;
+    color: t.$aqua-ink-2;
+  }
+}
+
+.linkCardWine {
+  border: none;
+  background: t.$wine;
+  box-shadow: t.$shadow-wine;
+  color: t.$on-wine;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+
+  small {
+    color: t.$on-wine-muted;
+  }
+}
+
+@media (min-width: 700px) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .featureIcon {
+    grid-row: auto;
+  }
+
+  .featureTitle {
+    margin-top: 6px;
+  }
+}

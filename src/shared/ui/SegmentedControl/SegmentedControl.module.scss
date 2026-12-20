@@ -1,0 +1,48 @@
+@use '../../../assets/styles/zm/tokens' as t;
+@use '../../../assets/styles/zm/mixins' as zm;
+
+.track {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border-radius: t.$radius-pill;
+}
+
+.glass {
+  @include zm.glass(t.$radius-pill);
+}
+
+.plain {
+  background: t.$tab-track;
+}
+
+.segment {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 36px;
+  padding: 0 8px;
+  border: none;
+  border-radius: t.$radius-pill;
+  background: transparent;
+  color: t.$aqua-ink;
+  font-family: t.$font-text;
+  font-size: 13px;
+  font-weight: 500;
+
+  .plain & {
+    color: t.$ink;
+  }
+}
+
+.selected {
+  background: t.$white;
+  color: t.$wine;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(47, 116, 120, 0.14);
+
+  .plain & {
+    background: t.$wine;
+    color: t.$on-wine;
+    box-shadow: none;
+  }
+}

@@ -84,7 +84,7 @@ const styleCards: StyleCard[] = [
       { src: silk,    label: 'шёлк' },
       { src: linen,   label: 'лён' },
       { src: textil,  label: 'бархат' },
-      { src: tk,  label: 'да хуй его знает' },
+      { src: tk,  label: 'вискоза' },
     ],
   },
   {

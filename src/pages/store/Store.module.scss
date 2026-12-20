@@ -1,0 +1,632 @@
+@use '../../assets/styles/zm/tokens' as t;
+@use '../../assets/styles/zm/mixins' as zm;
+
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(700px 380px at 100% 0%, rgba(169, 222, 225, 0.55), transparent 70%),
+    t.$cloud;
+  font-family: t.$font-text;
+  color: t.$ink;
+}
+
+.inner {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 24px;
+}
+
+.storeHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.storeIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: t.$radius-m;
+  background: t.$wine;
+  color: t.$on-wine;
+  box-shadow: t.$shadow-wine;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$wine;
+}
+
+.title {
+  margin: 0;
+  font: 500 26px/1.1 t.$font-display;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0;
+  font-size: 15px;
+  color: t.$ink-2;
+}
+
+.sectionTitle {
+  margin: 6px 0 0;
+  font: 500 17px t.$font-display;
+}
+
+// Образ из наличия
+.lookCard {
+  @include zm.glass(t.$radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.lookHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 4px;
+
+  b {
+    font: 500 17px t.$font-display;
+    color: t.$aqua-ink;
+  }
+
+  small {
+    font-size: 13px;
+    color: t.$aqua-ink-2;
+  }
+}
+
+.product {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  border-radius: t.$radius-l;
+  background: t.$white;
+  transition: opacity 0.2s ease;
+}
+
+.productOff {
+  opacity: 0.55;
+}
+
+.productPhoto {
+  flex-shrink: 0;
+  width: 76px;
+  height: 96px;
+  border-radius: t.$radius-s;
+  object-fit: cover;
+}
+
+.productBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.productTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+
+  b {
+    font: 500 15px/1.25 t.$font-display;
+  }
+}
+
+.toggle {
+  @include zm.focus-ring;
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-pill;
+  background: t.$surface;
+  color: t.$muted;
+  font: 500 12px t.$font-text;
+  cursor: pointer;
+}
+
+.productMeta {
+  font-size: 13px;
+  color: t.$muted;
+}
+
+.sizes {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.size {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-pill;
+  background: t.$white;
+  color: t.$ink;
+  font: 600 13px t.$font-text;
+
+  &:disabled {
+    text-decoration: line-through;
+  }
+}
+
+.sizeOn {
+  border-color: t.$wine;
+  background: t.$wine;
+  color: t.$on-wine;
+}
+
+.oneSize {
+  font-size: 13px;
+  color: t.$aqua-ink-2;
+}
+
+.more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.moreCard {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 6px 10px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-l;
+  background: t.$white;
+  color: t.$ink;
+  font-family: t.$font-text;
+  text-align: left;
+
+  img {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: t.$radius-m;
+    object-fit: cover;
+  }
+}
+
+.moreCardOn {
+  border-color: t.$wine;
+  box-shadow: 0 0 0 1px t.$wine inset;
+
+  .morePrice {
+    color: t.$wine;
+    font-weight: 600;
+  }
+}
+
+.moreName {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.morePrice {
+  padding: 0 4px;
+  font-size: 12px;
+  color: t.$muted;
+}
+
+// Нижняя плашка с главной кнопкой
+.bottom {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, t.$cloud 70%, rgba(240, 238, 233, 0));
+}
+
+.bottomInner {
+  width: 100%;
+  max-width: 608px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+
+  b {
+    font: 500 15px t.$font-display;
+  }
+
+  small {
+    font-size: 13px;
+    color: t.$muted;
+  }
+}
+
+.bottomBtn {
+  flex: 1;
+}
+
+// Вещи в примерочную
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-l;
+  background: t.$white;
+
+  img {
+    width: 56px;
+    height: 56px;
+    border-radius: t.$radius-s;
+    object-fit: cover;
+  }
+}
+
+.lineBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  b {
+    font: 500 15px t.$font-display;
+  }
+
+  small {
+    font-size: 13px;
+    color: t.$muted;
+  }
+}
+
+.lineSize {
+  padding: 6px 12px;
+  border-radius: t.$radius-pill;
+  background: t.$blush;
+  color: t.$wine;
+  font: 600 13px t.$font-text;
+}
+
+.roomCard {
+  @include zm.glass(t.$radius-l);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+
+  div:first-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  b {
+    font: 500 15px t.$font-display;
+    color: t.$aqua-ink;
+  }
+
+  small {
+    font-size: 13px;
+    color: t.$aqua-ink-2;
+  }
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: t.$radius-pill;
+  background: t.$white;
+
+  button {
+    @include zm.pressable;
+    @include zm.focus-ring;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: t.$radius-pill;
+    background: t.$aqua-tint;
+    color: t.$aqua-ink;
+    font: 600 20px t.$font-text;
+  }
+
+  output {
+    min-width: 32px;
+    text-align: center;
+    font: 600 18px t.$font-display;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  padding-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$ink-2;
+}
+
+.textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-m;
+  background: t.$white;
+  color: t.$ink;
+  font: 400 16px/1.4 t.$font-text;
+  resize: vertical;
+
+  &::placeholder {
+    color: t.$placeholder;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: t.$aqua-pantone;
+    box-shadow: 0 0 0 3px rgba(169, 222, 225, 0.6);
+  }
+
+  &:disabled {
+    background: t.$surface;
+    color: t.$muted;
+  }
+}
+
+.timeline {
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: t.$radius-l;
+  background: t.$white;
+  border: 1px solid t.$line;
+}
+
+.tlItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: t.$muted;
+
+  small {
+    color: t.$muted;
+  }
+}
+
+.tlDot {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 2px solid t.$line-strong;
+  border-radius: t.$radius-pill;
+}
+
+.tlDone {
+  color: t.$ink;
+  font-weight: 500;
+
+  .tlDot {
+    border-color: t.$wine;
+    background: t.$wine;
+    color: t.$on-wine;
+  }
+}
+
+.staffLink {
+  @include zm.focus-ring;
+  align-self: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  color: t.$wine;
+  font: 600 14px t.$font-text;
+  cursor: pointer;
+}
+
+// Экран консультанта: тот же стиль, но рабочий, без лишнего
+.staff {
+  background: t.$surface;
+}
+
+.staffTitle {
+  font: 500 15px t.$font-display;
+
+  small {
+    margin-left: 6px;
+    padding: 3px 8px;
+    border-radius: t.$radius-pill;
+    background: t.$aqua;
+    color: t.$aqua-ink;
+    font: 600 11px t.$font-text;
+  }
+}
+
+.staffHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.staffCount {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: t.$radius-pill;
+  background: t.$blush;
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$wine;
+}
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid t.$line;
+  border-radius: t.$radius-l;
+  background: t.$white;
+}
+
+.orderNew {
+  border-color: t.$wine;
+  box-shadow: t.$shadow-wine;
+}
+
+.orderMuted {
+  opacity: 0.65;
+}
+
+.orderHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  div {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  b {
+    font: 500 15px t.$font-display;
+  }
+
+  small {
+    font-size: 13px;
+    color: t.$muted;
+  }
+}
+
+.roomBadge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: t.$radius-m;
+  background: t.$aqua;
+  color: t.$aqua-ink;
+  font: 600 15px t.$font-display;
+}
+
+.orderStatus {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: t.$radius-pill;
+  background: t.$blush;
+  color: t.$wine;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.orderLines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 80px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: t.$radius-s;
+    background: t.$surface;
+    font-size: 14px;
+  }
+
+  small {
+    text-align: right;
+    font-size: 12px;
+    color: t.$muted;
+  }
+}
+
+.whereStock {
+  color: t.$wine !important;
+  font-weight: 600;
+}
+
+.orderComment {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid t.$aqua-pantone;
+  background: t.$aqua-tint;
+  border-radius: 0 t.$radius-s t.$radius-s 0;
+  font-size: 14px;
+  color: t.$aqua-ink;
+}
+
+.staffBtn {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  min-height: 52px;
+  border: none;
+  border-radius: t.$radius-pill;
+  background: t.$wine;
+  color: t.$on-wine;
+  font: 600 16px t.$font-text;
+  box-shadow: t.$shadow-wine;
+}
+
+.orderDone {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: t.$aqua-ink-2;
+}
+
+// Узкие телефоны: итог прячем, кнопка на всю ширину
+@media (max-width: 359px) {
+  .summary {
+    display: none;
+  }
+}

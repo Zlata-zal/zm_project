@@ -1,0 +1,92 @@
+@use '../../../assets/styles/zm/tokens' as t;
+@use '../../../assets/styles/zm/mixins' as zm;
+
+.button {
+  @include zm.pressable;
+  @include zm.focus-ring;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  border-radius: t.$radius-pill;
+  font-family: t.$font-text;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.md {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+
+.lg {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.full {
+  display: flex;
+  width: 100%;
+}
+
+.withIcon {
+  justify-content: space-between;
+  padding-right: 8px;
+
+  &.md {
+    padding-right: 6px;
+  }
+}
+
+.label {
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: t.$radius-pill;
+  background: rgba(255, 255, 255, 0.22);
+
+  .md & {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.primary {
+  background: t.$wine;
+  color: t.$on-wine;
+  box-shadow: t.$shadow-wine;
+
+  &:hover:not(:disabled) {
+    background: t.$wine-deep;
+  }
+}
+
+.glass {
+  @include zm.glass(t.$radius-pill);
+  color: t.$aqua-ink;
+
+  .icon {
+    background: rgba(255, 255, 255, 0.8);
+  }
+}
+
+.ghost {
+  background: transparent;
+  color: t.$ink;
+  box-shadow: inset 0 0 0 1.5px t.$ink;
+  font-weight: 500;
+
+  .icon {
+    background: t.$blush;
+  }
+}
